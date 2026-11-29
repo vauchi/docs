@@ -290,9 +290,10 @@ just git sync          # Fetch all + pull where on main
 
 Vauchi is written by one maintainer with AI coding agents, and the
 history says so: every commit an agent helped write carries a
-`Co-Authored-By` trailer naming the agent, and a commit-message hook
-refuses a commit without a valid one. There is no map of "which
-module an agent wrote", because that is not how the work is divided;
+`Tools used:` footer naming the agent and its provider. The commit
+convention gate refuses a commit without a valid footer and rejects an
+AI `Co-Authored-By` trailer. There is no map of "which module an agent
+wrote", because that is not how the work is divided;
 an agent may draft, test, review or document any part, and a human
 reads and approves every change before it reaches `main`.
 
