@@ -54,7 +54,7 @@ Vauchi is a multi-repo project under the
 | `windows-display/` | Windows display shell: renders Core's commands in WinUI3 |
 | `windows-hw/` | Windows hardware shell: Bluetooth, NFC, camera, notifications |
 | `ios/` | SwiftUI app |
-| `android/` | Kotlin/Compose app |
+| `android-app/` | Kotlin/Compose app |
 | `features/` | Gherkin specs |
 | `locales/` | i18n JSON files |
 

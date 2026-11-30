@@ -108,8 +108,8 @@ cli/, tui/, e2e/, macos/, windows/, linux-gtk/, linux-qt/, web-demo/
 
 vauchi-platform (UniFFI bindings, in core/ workspace)
     ↑ (via generated binding repos)
-android/ ← Maven AAR from core CI
-ios/     ← vauchi-platform-swift (SPM)
+android-app/ ← Maven AAR from core CI
+ios/         ← vauchi-platform-swift (SPM)
 
 vauchi-cabi (C ABI exports, in core/ workspace)
     ↑ (cbindgen)

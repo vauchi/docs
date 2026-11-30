@@ -213,7 +213,7 @@ vauchi/                          ← root repo (justfile, CI config)
 ├── cli/                         ← Command-line interface
 ├── tui/                         ← Terminal user interface
 │
-├── android/                     ← Kotlin/Compose native app
+├── android-app/                 ← Kotlin/Compose native app
 ├── ios/                         ← SwiftUI native app
 ├── macos/                       ← SwiftUI macOS app
 ├── linux-gtk/                   ← GTK4 + libadwaita Linux app

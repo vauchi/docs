@@ -259,7 +259,7 @@ vauchi/                    ← Orchestrator repo
 ├── windows-display/       ← Windows display shell (WinUI3 library)
 ├── windows-hw/            ← Windows hardware shell (Bluetooth, NFC, camera)
 ├── ios/                   ← SwiftUI app
-├── android/               ← Kotlin/Compose app
+├── android-app/           ← Kotlin/Compose app
 ├── cli/                   ← Command-line interface
 ├── tui/                   ← Terminal UI
 ├── features/              ← Gherkin specs
