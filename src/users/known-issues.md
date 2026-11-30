@@ -13,13 +13,15 @@ after updating to see if it's gone.
 
 ## Exchange
 
-- **BLE exchange may fail on older Android devices** — Bluetooth Low
-  Energy exchange requires Android 12+ with BLE 5.0 support. On older
-  devices, use QR exchange instead.
-- **Audio proximity verification requires quiet environment** — The
-  ultrasonic proximity check can fail in noisy environments. This does
-  not affect the security of the exchange, only the automatic proximity
-  confirmation.
+- **Bluetooth exchange may fail on older Android phones** — Exchanging
+  contacts over Bluetooth needs Android 12 or newer and a phone that
+  supports Bluetooth 5.0. On older phones, use QR exchange instead.
+- **Audio proximity verification needs a quiet place** — The check that
+  uses a very high-pitched sound, which most people cannot hear, to
+  confirm your phones are close together can fail in a noisy place. If
+  it does, try somewhere quieter. This does not affect the security of
+  the exchange, only the automatic confirmation that the phones are
+  close.
 - <a id="audio-proximity-relay"></a>**The audio proximity check does not
   prove distance** — The ultrasonic check makes it harder to relay an
   exchange through a third device, but it is not proof that the other
@@ -37,17 +39,19 @@ after updating to see if it's gone.
   while the app stays in memory on a test phone, but we have not tested
   it after the app has been closed.
 - <a id="own-relay"></a>**Your contacts must use the same relay as
-  you** — Vauchi cannot yet pass updates from one relay to another. If
-  you move to your own relay, contacts who stay on ours stop receiving
-  your changes, and you stop receiving theirs.
+  you** — A relay is the server that passes your encrypted updates
+  between phones. Vauchi cannot yet pass updates from one relay to
+  another. If you move to your own relay, contacts who stay on ours stop
+  receiving your changes, and you stop receiving theirs.
 
 ## Desktop
 
-- **Linux Qt: some screens not yet implemented** — A few secondary
-  screens (backup scheduling, some settings panels) are still being
-  wired on the Qt frontend.
-- **Windows: device link dialog not yet available** — Device linking
-  on Windows works via QR code but lacks the confirmation dialog.
+- **Linux desktop app, Qt version: some screens are not available yet**
+  — A few secondary screens (backup scheduling, some settings panels)
+  are still being added to the Qt version of the Linux desktop app.
+- **Windows: the device link confirmation screen is not available yet**
+  — Linking a device on Windows works with a QR code, but the screen
+  that asks you to confirm the link is missing.
 
 ## Privacy and Security
 
@@ -69,9 +73,11 @@ after updating to see if it's gone.
   convince a close look. Add enough to it that it reads like your own
   lightly used app.
 - <a id="post-quantum"></a>**Encryption is not yet quantum-resistant**
-  — The key agreement used today is classical. Someone who records
-  encrypted traffic now could read it if a large quantum computer is
-  ever built. A hybrid post-quantum scheme is planned; the
+  — Today your phone and a contact's phone agree on their secret key
+  with an older method that a large enough quantum computer could
+  break. Someone who records encrypted traffic now could read it later
+  if such a computer is ever built. A method designed to resist quantum
+  computers, used alongside today's, is planned; the
   [cryptography page](../developers/crypto.md) has the details.
 - <a id="one-operator"></a>**Vauchi runs both relay hops for now** —
   Your requests pass through two hops so that neither one alone sees
