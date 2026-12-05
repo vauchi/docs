@@ -144,7 +144,13 @@ relay sees bucket sizes rather than exact lengths.
 - Status: **Partial**. The padding is implemented and unit-tested. The
   claim that bucket sizes defeat a traffic-analysis attacker has not
   been measured against one.
-- Proof: padding tests in `crypto_tests.rs`; design in
+- Proof: tests `test_pad_unpad_roundtrip_small`,
+  `test_pad_overflow_alignment` and `test_pad_very_large_message` in
+  `crypto/padding.rs`; the Kani proof
+  `unpad_never_panics_and_only_accepts_a_prefixed_plaintext` in
+  `crypto/padding_proofs.rs`; test
+  `an_empty_message_unpads_from_a_bare_length_prefix` in
+  `crypto_tests.rs`; design in
   [Message Padding](crypto.md#message-padding)
 
 ## What someone watching an exchange cannot do
@@ -239,7 +245,12 @@ key fingerprints out of band. There is no control to set a level by
 hand; the fingerprint comparison is the only user action, and it is
 recorded as its own level.
 
-- Status: **Shipped**
+- Status: **Shipped**. The test proves there is no control to set a
+  level, and covers only the fingerprint flag (Standard against
+  Verified), not transport or proximity. That flag records that the
+  user said the fingerprints matched, which the app cannot check.
+  Software that can write the database can change the stored exchange
+  facts the level is derived from.
 - Proof: test
   `the_trust_shown_follows_the_exchange_and_cannot_be_tapped` in
   `contact_trust_tests.rs` (vauchi-app)
@@ -253,8 +264,9 @@ point in time.
 
 Each update between contacts uses a key that is deleted after use.
 Someone who recorded the traffic and later takes the current ratchet
-state does not open earlier updates, and the channel heals once a
-fresh exchange of ephemeral keys happens.
+state does not open earlier updates, and the channel heals once the
+device has made a new ratchet key after the theft and the contact has
+used it.
 
 - Status: **Partial**. Two paths have no forward secrecy and the
   claim does not cover them: the first message of a session opened
@@ -262,23 +274,38 @@ fresh exchange of ephemeral keys happens.
   sync between a person's own devices, which is encrypted under a
   static agreement between the devices' exchange keys and carries
   contacts, cards and shared contact keys. Live pairwise ratchet
-  states are not copied.
+  states are not copied. Healing has a window: the stolen state still
+  opens the contact's next message after the device's first reply, and
+  nothing the contact sends after the device's second reply. Healing
+  takes messages in both directions; no test covers a channel where one
+  side stays silent.
 - Proof: tests `test_dr_forward_secrecy`,
-  `test_forward_secrecy_compromised_state` and
-  `test_dr_skipped_message_limit` in `crypto_ratchet_tests.rs`
+  `test_forward_secrecy_compromised_state`,
+  `test_dr_skipped_message_limit` and
+  `a_stolen_state_stops_opening_messages_after_the_device_uses_a_key_made_later`
+  in `crypto_ratchet_tests.rs`
 
 ### 12. Destroying the storage key makes the data unrecoverable
 
-Everything at rest is encrypted under a hierarchy rooted in one
-storage master key kept in the platform's secure storage. Wiping that
-key wipes the data, and one identity's keys never open another's.
+Everything at rest is encrypted under keys in the platform's secure
+storage: one storage master key for all of it but the receive state,
+and a random background receive key for the state a locked phone
+advances (ratchet states and the updates it receives while locked).
+Every shred wipes both. Wiping them wipes the data, and one identity's
+keys never open another's.
 
 - Status: **Shipped**
 - Proof: tests `test_smk_destruction_makes_data_irrecoverable`,
   `test_shredding_isolation_across_identities` and
   `test_fkek_protects_file_keys` in
   `crypto_shredding_integration_tests.rs`; lane `test:release-rg8`,
-  case `hard_shred_after_grace_fanout_over_outer_hop_only`; on Android
+  case `hard_shred_after_grace_fanout_over_outer_hop_only`; tests
+  `every_shred_destroys_the_brk_with_the_smk` in
+  `background_receive_key_tests.rs`,
+  `a_ratchet_saved_under_the_receive_key_needs_that_key_to_load` in
+  `receive_key_sealing_tests.rs` and
+  `no_inbox_update_is_readable_on_disk` in `receive_inbox_tests.rs`; on
+  Android
   and iOS, the shells' `ShredDestroysTheStorageKeyTest` and
   `ShredDestroysTheStorageKeyTests`: a copy of the data taken before a
   shred no longer opens afterwards
@@ -309,8 +336,10 @@ rather than yielding garbage.
 
 ### 14. A duress unlock shows a decoy and sends nothing that reveals it
 
-Unlocking with the duress PIN opens a decoy. Anything the app sends
-afterwards has the shape of normal traffic: cover items carry the
+Unlocking with the duress PIN opens a decoy. On a device with
+biometric unlock the lock screen is the same with or without duress: a
+PIN typed before the biometric pass is refused as a wrong one. Anything
+the app sends afterwards has the shape of normal traffic: cover items carry the
 length and timestamp of the real item they stand for, and applying
 one changes nothing on a linked device.
 
@@ -319,7 +348,13 @@ one changes nothing on a linked device.
   item. A coercer who also extracts the ratchet keys can tell the
   difference; that is the design's limit. The PIN has its own limit,
   listed under [What we do not claim](#what-we-do-not-claim).
-- Proof: tests `applying_a_cover_item_changes_nothing`,
+- Proof: tests
+  `under_the_biometric_branch_a_pin_before_the_pass_is_refused_as_a_wrong_one`
+  and `after_a_duress_session_the_lock_still_waits_for_the_pass` in
+  `duress_lock_screen_tests.rs`, and
+  `a_pin_before_the_biometric_pass_leaves_the_screen_a_wrong_pin_leaves`
+  in `lock_screen_biometric_first_tests.rs`; tests
+  `applying_a_cover_item_changes_nothing`,
   `a_cover_item_has_the_length_and_timestamp_of_the_item_it_stands_for`
   and `a_duress_session_never_journals_a_non_cover_item` in
   `duress_cover_device_sync_tests.rs`; Tamarin `duress_cover.spthy`, a
@@ -335,8 +370,15 @@ choose which device identity joins. The QR expires after five minutes.
 
 - Status: **Partial**. Under a lossy relay, a device whose joiner gave
   up can still be registered; CI asserts that violation. Every linked
-  device receives the identity seed; see the [Roadmap](../roadmap.md)
-  for authority isolation.
+  device receives the identity seed; per-device subkeys that would
+  contain a leak are planned, see the [Roadmap](../roadmap.md) for
+  authority isolation. The remedy after a leak is the proposed move to
+  a pre-committed next key (claim 16). Until a contact has the move, a
+  copy of the seed acts as the owner, can announce a device of its own,
+  and can freeze the card updates of the device it copied; this is an
+  accepted residual. A device the contact saw removed cannot sign the
+  next registry, and a removed device's genesis-sealed cards are
+  refused.
 - Proof: Tamarin `device_link.spthy`, lemmas `seed_secrecy`,
   `initiator_agreement`, `joiner_agreement`,
   `photographed_qr_alone_keeps_the_seed` (only under `-DHONEST_RELAY`),
@@ -349,38 +391,52 @@ choose which device identity joins. The QR expires after five minutes.
 
 ## What a recovery cannot be used for
 
-The attacker tells your contacts you lost your phone.
+The attacker holds your old device, a copy of it or a backup, tells
+your contacts you lost your phone, or impersonates a guardian or you.
 
-### 16. Accepting a recovery needs the real recovery
+### 16. A contact moves only to the identity its commitment names
 
-A contact only rekeys with a recovering user whose recovery was
-genuinely initiated, and the recovered key stays secret from the
-contact who accepts it.
+A contact accepts a move away from an identity only when the revealed
+next key matches the commitment it received at the in-person exchange,
+and the move is signed by that key. It keeps the first such move, and
+then refuses the old key.
 
-- Status: **Partial**. The protocol lemmas hold. A shipped defect means
-  a contact who accepts a recovery proof does not yet receive a key
-  bound to the recovered identity. See the [Roadmap](../roadmap.md)
-  for recovery rekeying.
-- Proof: Tamarin `recovery_acceptance.spthy`, lemmas
-  `accept_needs_the_real_recovery`, `john_key_secrecy`,
-  `alice_rekeys_only_with_an_accepting_contact`, and the attack lemma
-  `a_stranger_can_rekey_with_the_recovering_user`
+- Status: **Planned**. The specification calls this claim proposed: its
+  design (Social Recovery D, ADR-083) is written down and nothing of it
+  is in Core yet. Until it is, no contact accepts a recovery
+  automatically: vouchers, guardian tokens and old-key signatures move
+  no contact. Limits of the design: a contact accepts the old key until
+  it has the move, and guardians acting together can move the
+  identity.
+- Proof: none yet. Planned: Core tests for a revealed key that misses
+  the commitment, a move signed by the current key, a replayed move and
+  a second move for the same next key; a Tamarin model whose lemma,
+  that no party without enough shares or the paper sheet produces an
+  accepted move, is falsified by a control that lets the current key
+  change the commitment. That no contact moves today is tested in
+  `recovery_stolen_device_tests`.
 
 ### 17. Social recovery needs the guardians, and only the real ones
 
-Restoring from guardians needs both guardians' shares. A member of the
-same recovery group can stand in for an absent guardian. Each side
-rekeys only with the real counterpart.
+Restoring from guardians needs the threshold of guardians' shares. A
+member of the same recovery group can stand in for an absent guardian.
+Each side rekeys only with the real counterpart.
 
-- Status: **Partial**. The share split, the sealing of shares to
-  guardians and the restore are in Core with tests. The rekey of each
-  contact after a recovery, which the last two lemmas describe, is a
-  design that is not in the code yet, and the app does not yet hand
-  shares to guardians automatically.
+- Status: **Partial**. The guardian backup ships: it is sent when a
+  guardian is designated, refreshed, and handed back. Under the
+  proposed design of claim 16 the shares also rebuild the pre-committed
+  next key, and a recovery ends in a move, not in the same identity.
+  The third sentence concerns the rekey, which is modelled for a single
+  recovery; Core's rekey accepts nothing until the commitment check of
+  claim 16 exists. A contact restored and waiting takes the key of an
+  in-person exchange; through the multi-stage modes only once the
+  peer's identity signature verified and the peer said it saved
+  (claim 18).
 - Proof: Tamarin `social_recovery.spthy`, lemmas
-  `backup_needs_both_guardians` and `a_group_mate_can_stand_in`; the
-  rekey lemmas `john_rekeys_only_with_the_real_alice` and
-  `alice_rekeys_only_with_the_real_john` model an unimplemented design
+  `backup_needs_both_guardians` and `a_group_mate_can_stand_in`, with
+  the Shamir split, sealing, response and restore as Core API under
+  test; the rekey lemmas `john_rekeys_only_with_the_real_alice` and
+  `alice_rekeys_only_with_the_real_john`, for a single recovery
 
 ## What someone who controls the cameras cannot do
 

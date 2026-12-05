@@ -80,7 +80,8 @@ The claims, in the specification's numbering:
 - **S6 to S10**, an exchange watched: the QR exchange gives a
   bystander no key; a confirmation means the peer confirmed (partial,
   signed on one of three paths); over Bluetooth the scanner connects
-  to the device it scanned; a link exchange is weaker and says so
+  to the device it scanned (partial, the displayer does not pin the
+  scanner); a link exchange is weaker and says so
   (partial); trust level follows the exchange and cannot be edited.
 - **S11 to S15**, a device taken: old updates stay secret after a
   compromise (partial, not for sync between a person's own devices);
@@ -88,13 +89,12 @@ The claims, in the specification's numbering:
   duress unlock shows a decoy and sends cover (partial: the decoy is
   a few contacts and may not convince a close look); a linked
   device is a full copy of the identity (partial, stated as a limit).
-- **S16 and S17**, a recovery claimed: accepting a recovery needs the
-  real one; social recovery needs the guardians and only the real ones
-  (both partial). No contact accepts a rekey today: until the policy
-  guardians' certificate exists, every offer is dropped, and an old-key
-  signature authorizes nothing. The older Tamarin models allow a single
-  recovery, so they say nothing about two attempts competing; the
-  guardians' decision is modelled separately, and none of it is built.
+- **S16 and S17**, a recovery claimed: a contact moves only to the
+  identity its commitment names (proposed, nothing of it built yet);
+  social recovery needs the guardians and only the real ones (partial).
+  No contact accepts a recovery automatically today: vouchers, guardian
+  tokens and old-key signatures move no contact. The rekey models cover
+  a single recovery.
 - **S18 and S19**, a multi-stage exchange whose cameras an attacker
   controls: through Hover or Tap-Hover-Shake a phone saves a contact
   only under the identity that signed the session, after the peer
