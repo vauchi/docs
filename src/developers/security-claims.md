@@ -17,7 +17,7 @@ The [Cryptography Reference](crypto.md) describes the mechanisms. The
 connects the two: it is the list of things we believe an attacker
 cannot do, in plain words, with the evidence next to each one.
 
-The numbered claims here are the claims S1 to S17 of the
+The numbered claims here are the claims S1 to S19 of the
 [protocol specification](https://gitlab.com/vauchi/spec), whose
 [claims chapter](https://gitlab.com/vauchi/spec/-/blob/main/src/claims.md)
 is the normative list: it names the attacker, the exact statement,
@@ -381,6 +381,54 @@ rekeys only with the real counterpart.
   `backup_needs_both_guardians` and `a_group_mate_can_stand_in`; the
   rekey lemmas `john_rekeys_only_with_the_real_alice` and
   `alice_rekeys_only_with_the_real_john` model an unimplemented design
+
+## What someone who controls the cameras cannot do
+
+The attacker controls what the phones' cameras read, films both
+screens, and knows the public keys of the user's contacts. These
+claims cover the Hover and Tap-Hover-Shake exchanges.
+
+### 18. A multi-stage exchange saves only the identity that signed it, after the peer accepted
+
+Through Hover or Tap-Hover-Shake, a phone saves a contact only under
+an identity whose holder signed that session's payload, and only after
+the peer, in that session, accepted it. A phone believes the peer saved
+the contact only when the peer did.
+
+- Status: **Shipped**. The untagged final frame `FAI3` and a lost last
+  frame are outside the claim.
+- Proof: Tamarin `multistage_exchange.spthy`, lemmas `card_authentic`,
+  `peer_accepted_before_save` and `peer_saved_is_true`, each falsified
+  by its control (`-DNO_PAYLOAD_SIG`, `-DLEGACY_TAG`,
+  `-DCONFIRM_BEFORE_VERIFY`, `-DNO_LABEL`) and kept under `-DREBIND`
+  and `-DACCEPT_IN3D`; tests in `multistage_identity_binding_tests.rs`,
+  `multistage_payload_tests.rs`, `multistage_final_frame_tests.rs` and
+  `multistage_restored_rekey_tests.rs`
+
+### 19. Meeting again changes a contact's key only after its person said yes
+
+Through Hover, a phone that already holds a contact and meets that
+identity again gives the contact a new key only after its own person
+agreed, and only the key of a session that contact's identity opened.
+It asks only when the peer itself stated that it no longer holds this
+phone. The phone that lost the contact saves it again only after that
+yes.
+
+- Status: **Shipped**. The model assumes that a person says yes only
+  for the contact who is with them; it does not prove that about
+  people. Whether a phone's own statement is true is outside the claim,
+  as are Glance and Link, where a repeat exchange changes no key.
+- Proof: Tamarin `multistage_exchange.spthy`, lemmas
+  `a_key_changes_only_after_a_yes`,
+  `a_rekey_is_with_the_contacts_own_session`,
+  `the_question_follows_the_peers_own_statement` and
+  `a_waiting_phone_saves_only_after_the_holders_yes`, each falsified by
+  its control (`-DREKEY_WITHOUT_ASKING`, `-DNO_PAYLOAD_SIG`,
+  `-DSTATEMENT_IN_CLEAR`, `-DDONE_LABELS_SHARED`) and kept under
+  `-DREBIND`, with `a_reconnect_is_possible` showing the path exists;
+  tests in `multistage_holding_statement_tests.rs` and
+  `repeat_exchange_reconnect_tests.rs` (vauchi-core) and
+  `multi_stage_reconnect_tests.rs` (vauchi-app)
 
 ## What we do not claim
 
