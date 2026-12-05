@@ -75,17 +75,27 @@ stale version cannot change what the recipient ends up with.
   backup restore. A relay that withholds an update can still hide the
   newer state.
 - Proof: Tamarin `card_update.spthy`, lemmas
-  `update_comes_from_the_sender_for_this_recipient` and
-  `each_update_is_applied_once`; ratchet tests
+  `update_comes_from_the_sender_for_this_recipient`, falsified by its
+  control `-DNO_RECIPIENT_BINDING`, and `each_update_is_applied_once`.
+  The second has no control that removes its nonce check, because the
+  prover reaches no verdict without it; the witness
+  `a_leaked_sender_key_applies_one_update_twice` under
+  `-DSENDER_KEY_LEAKS` shows that two applications of one update are
+  reachable in the model. Ratchet tests
   `test_crypto_hardening_ratchet_same_chain_auth_failure_rolls_back_state`
   and `test_crypto_hardening_ratchet_new_dh_auth_failure_rolls_back_state`
-  in `crypto_ratchet_tests.rs`. The version floor and per-field ordering
-  are tested by `stale_version_delta_rejected_by_device_receiver`,
-  `delta_version_floor_is_tracked_per_peer_device`,
+  in `crypto_ratchet_tests.rs`. The version floor is tested by
+  `stale_version_delta_rejected_by_device_receiver` in
+  `sync_card_update_tests.rs`,
+  `delta_version_floor_is_tracked_per_peer_device` in
+  `sync_card_update_device_floor_tests.rs` and
+  `genesis_card_per_device_floor_accepts_each_device_and_rejects_its_own_stale_version`
+  in `genesis_card_per_device_floor_tests.rs`; per-field ordering by
   `peer_card_ordering_blocks_held_add_on_both_receive_paths` and
-  `peer_card_ordering_blocks_held_removal_and_name_on_both_receive_paths`;
-  the model's `no_rollback` lemma reaches no verdict with the floor and
-  is stated, not proved.
+  `peer_card_ordering_blocks_held_removal_and_name_on_both_receive_paths`
+  in `peer_card_ordering_tests.rs`. The model's `no_rollback` lemma is
+  falsified without the floor and reaches no verdict with it, so it is
+  stated, not proved.
 
 ### 3. The relay does not learn the user's network address
 
@@ -224,18 +234,24 @@ result is a live contact with a shared key, marked `Remote`.
   compare key fingerprints afterwards, which
   raises the contact to the Verified level. The protocol itself is
   in [Link Exchange](crypto.md#link-exchange-asynchronous-via-relay-escrow).
-- Proof: test
+- Proof: tests `a_wrong_code_leaves_the_two_sides_in_different_gates`
+  in `link_mode_tests.rs`,
+  `a_wrong_code_makes_no_contact_on_either_side_and_uses_up_the_link`
+  in `link_exchange_api_tests.rs`,
+  `a_link_of_no_supported_version_is_refused` and
+  `the_link_holds_nothing_but_its_key_nonce_version_and_name` in
+  `link_mode_tests.rs`;
   `v2_two_party_completes_to_a_live_exchanged_link_contact_with_symmetric_key`
   in `complete_link_exchange_tests.rs`; the bootstrap signature covers
-  the card and the exchange (`link_bootstrap_signature_covers_the_card`,
-  `link_bootstrap_signature_is_bound_to_its_exchange`); a second opener
-  is told the link was used
-  (`a_second_person_opening_a_used_link_is_told_it_was_used` in
-  `link_exchange_api_tests.rs`); `derive_sas` in
-  `relay_exchange_tests.rs`; Tamarin `link_exchange.spthy`, lemma
-  `contact_only_after_approval`, verified on the protocol as shipped
-  and falsified with `-DFIRST_OPENER`, `-DPIN_CONFIRMED` and
-  `-DCODE_IN_LINK`
+  the card and the exchange (`link_bootstrap_signature_covers_the_card`
+  and `link_bootstrap_signature_is_bound_to_its_exchange`, also in
+  `complete_link_exchange_tests.rs`); a second opener is told the link
+  was used (`a_second_person_opening_a_used_link_is_told_it_was_used`
+  in `link_exchange_api_tests.rs`); Tamarin `link_exchange.spthy`,
+  lemma `contact_only_after_approval`, verified on the protocol as
+  shipped with the one winning guess excepted, assuming SPAKE2's
+  messages offer no offline test, and falsified with `-DFIRST_OPENER`,
+  `-DPIN_CONFIRMED` and `-DCODE_IN_LINK`
 
 ### 10. Trust level follows how you exchanged, and cannot be edited
 
@@ -332,7 +348,8 @@ rather than yielding garbage.
   `backup_v8_vector_opens_its_real_payload_under_its_header_only`
   and
   `backup_v8_vector_imports_with_production_argon2id_and_refuses_a_wrong_password`
-  in `protocol_test_vectors_backup_v7_tests.rs`
+  in `protocol_test_vectors_backup_v7_tests.rs`; vectors entry
+  `backup_v8`
 
 ### 14. A duress unlock shows a decoy and sends nothing that reveals it
 

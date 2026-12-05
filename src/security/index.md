@@ -86,8 +86,9 @@ The claims, in the specification's numbering:
 - **S11 to S15**, a device taken: old updates stay secret after a
   compromise (partial, not for sync between a person's own devices);
   destroying the storage key makes the data unrecoverable; a backup without its password reveals nothing; a
-  duress unlock shows a decoy and sends cover (partial: the decoy is
-  a few contacts and may not convince a close look); a linked
+  duress unlock shows a decoy and sends cover (partial: lengths and
+  timing are outside the model, and the decoy is a few contacts and
+  may not convince a close look); a linked
   device is a full copy of the identity (partial, stated as a limit).
 - **S16 and S17**, a recovery claimed: a contact moves only to the
   identity its commitment names (proposed, nothing of it built yet);
