@@ -160,7 +160,7 @@ information without permanent proof of past states.
 **Mitigations**:
 
 - All data E2E encrypted with XChaCha20-Poly1305 before leaving the device
-- Per-contact encryption keys (CEK) derived via X3DH + Double Ratchet
+- Per-contact encryption keys (CEK) derived via the exchange's X25519 key agreement + Double Ratchet
 - Forward secrecy: each message uses a unique key, deleted after use
 - Relay stores only encrypted blobs (oblivious privacy-preserving design)
 - Local storage encrypted with device-derived keys (SEK from HKDF key hierarchy)

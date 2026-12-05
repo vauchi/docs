@@ -72,16 +72,16 @@ sequenceDiagram
     deactivate AD
     deactivate BD
 
-    Note over AD,BD: X3DH KEY AGREEMENT
+    Note over AD,BD: KEY AGREEMENT (one X25519 DH)
 
     %% Key Exchange
     activate AD
     activate BD
     BD->>BD: Generate ephemeral X25519 keypair
     BD->>AD: Send: [Bob's identity key, ephemeral key]
-    AD->>AD: X3DH: Derive shared secret
+    AD->>AD: DH of both ephemeral keys, HKDF bound to both identity keys
     AD->>BD: Send: [Alice's identity key, ephemeral key]
-    BD->>BD: X3DH: Derive shared secret
+    BD->>BD: DH of both ephemeral keys, HKDF bound to both identity keys
     Note over AD,BD: Both have identical shared secret
     deactivate AD
     deactivate BD
@@ -167,7 +167,7 @@ standard-base64 form is still accepted on scan.
 | Property | Mechanism |
 |----------|-----------|
 | **Proximity** | Ultrasonic audio (18-20 kHz); raises confidence, does not gate |
-| **No MITM** | X3DH with identity keys |
+| **No MITM** | Both identity keys bound into the key derivation |
 | **Forward Secrecy** | Ephemeral keys discarded |
 | **Replay Prevention** | One-time token, 5-min expiry |
 | **Card Authenticity** | Ed25519 signature |

@@ -98,8 +98,8 @@ seed as IKM, no salt needed.
     accTitle: Cryptographic Key Hierarchy (2)
     accDescr: Shows the derivation paths from master seed to all encryption and signing keys
 flowchart TB
-    subgraph Initial["Initial Key Agreement (X3DH)"]
-        X3DH["X3DH Shared Secret<br/>(32 bytes)"]
+    subgraph Initial["Initial Key Agreement (exchange)"]
+        KA["Exchange Shared Secret<br/>(32 bytes)"]
     end
 
     subgraph RootChain["Root Chain"]
@@ -128,7 +128,7 @@ flowchart TB
         RMK1["Message Key 1"]
     end
 
-    X3DH -->|"HKDF<br/>init"| RK0
+    KA -->|"HKDF<br/>init"| RK0
 
     RK0 --> DH1
     DH1 -->|"HKDF"| RK1
@@ -148,7 +148,7 @@ flowchart TB
     RCK0 -->|"HKDF<br/>CHAIN_KEY_INFO"| RCK1
     RCK1 -->|"HKDF"| RMK1
 
-    style X3DH fill:#ff9,stroke:#333
+    style KA fill:#ff9,stroke:#333
     style RK0 fill:#f9f,stroke:#333
     style RK1 fill:#f9f,stroke:#333
     style RK2 fill:#f9f,stroke:#333

@@ -113,7 +113,7 @@ sequenceDiagram
     participant AD as Alice's Ratchet
     participant BD as Bob's Ratchet
 
-    Note over AD,BD: Initial state after X3DH
+    Note over AD,BD: Initial state after the exchange's key agreement
 
     rect rgb(240, 248, 255)
         Note over AD: SEND (Message 1)

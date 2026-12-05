@@ -58,7 +58,7 @@ The Rust core library provides all cryptographic and protocol functionality:
 | Module | Purpose | Key Files |
 |--------|---------|-----------|
 | [`crypto/`](https://gitlab.com/vauchi/core/-/tree/main/vauchi-core/src/crypto) | Encryption, signing, KDF | `encryption.rs`, `signing.rs` |
-| [`exchange/`](https://gitlab.com/vauchi/core/-/tree/main/vauchi-core/src/exchange) | Contact exchange protocol | `session.rs`, `qr.rs`, `x3dh.rs` |
+| [`exchange/`](https://gitlab.com/vauchi/core/-/tree/main/vauchi-core/src/exchange) | Contact exchange protocol | `session.rs`, `qr.rs`, `key_agreement.rs` |
 | [`sync/`](https://gitlab.com/vauchi/core/-/tree/main/vauchi-core/src/sync) | Update propagation | `device_sync.rs`, `delta.rs` |
 | [`recovery/`](https://gitlab.com/vauchi/core/-/tree/main/vauchi-core/src/recovery) | Social recovery | `mod.rs` |
 | [`storage/`](https://gitlab.com/vauchi/core/-/tree/main/vauchi-core/src/storage) | Local encrypted database | `contacts.rs`, `identity.rs` |
@@ -155,7 +155,7 @@ sequenceDiagram
     participant Bob
     Alice->>Bob: Display QR (identity + key)
     Bob->>Alice: Scan QR, verify proximity
-    Alice->>Bob: X3DH key agreement
+    Alice->>Bob: X25519 key agreement
     Bob->>Alice: Exchange encrypted cards
     Note over Alice,Bob: Both now have each other's cards
 ```
@@ -209,7 +209,7 @@ rotation to a next identity registered in advance with policy guardians
 ### End-to-End Encryption
 
 - All card data encrypted with XChaCha20-Poly1305
-- Per-contact keys derived via X3DH + Double Ratchet
+- Per-contact keys derived via the exchange's X25519 key agreement + Double Ratchet
 - Forward secrecy: contact updates use a unique ratcheted key per message; sync between your own devices does not (see Security Claims)
 - Relay sees only encrypted blobs
 
