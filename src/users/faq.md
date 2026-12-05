@@ -322,8 +322,8 @@ Partly, and sensibly so:
 - **Forward secrecy:** the Double Ratchet protocol
 
 All of it is built on widely used open libraries implementing
-IETF-standardised algorithms — nothing home-rolled where a reviewed
-standard exists. Independent reviews covered earlier versions of two of
+publicly specified, widely used algorithms — nothing home-rolled where
+a reviewed standard exists. Independent reviews covered earlier versions of two of
 them, the curve library behind signing and key agreement and the
 encryption library; the SPAKE2 library behind the Link exchange has had
 none. Vauchi's own code is another matter: no external cryptographic
