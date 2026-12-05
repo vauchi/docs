@@ -345,10 +345,10 @@ Header (44 bytes) bound as AEAD associated data (tag `0x03`).
 
 ## Backup Format
 
-### v7 — Full Backup (Current)
+### v8 — Full Backup (Current)
 
 ```text
-header  = [0x07] || file_id(16) || salt_0(16) || salt_1(16)
+header  = [0x08] || file_id(16) || salt_0(16) || salt_1(16)
 file    = header || P_0 || P_1        (P_0 and P_1 the same size)
 P_i     = XChaCha20-Poly1305(K_i, frame_i; AD = header)
 K_i     = HKDF-expand(HKDF-extract(none, Argon2id(password_i, salt_i)),
@@ -370,7 +370,13 @@ z_i     = zlib(JSON snapshot)
   restore takes the same time whichever payload opens. Any
   failure, including a payload copied from another file,
   is the same decryption error
-- Plaintext: the v6 snapshot with `version: 7`. Exported
+- The payload key keeps the v7 label; the header, version
+  byte included, is each payload's associated data
+- Plaintext: the v6 snapshot with `version: 8`, its
+  identity section naming the device by `device_number`:
+  the device number's 16-byte field (its little-endian
+  bytes, then zeros) as 32 lower-case hex digits, in place
+  of v7's `device_index`. Exported
   from the real profile of an install with an app password,
   it also carries the duress section: the decoy profile's
   data re-encrypted under a fresh transfer key, and the
@@ -383,9 +389,25 @@ z_i     = zlib(JSON snapshot)
 - The export refuses a backup or decoy password that
   unlocks the install, or that repeats the other
 - Limits and validation as for v6. Normative text:
-  Keys and Cards D4 in the protocol specification
+  Keys and Cards D4 in the protocol specification.
+  Source: `core/vauchi-core/src/backup/snapshot/`
 
-### v6 — Full Backup (still imported)
+v8 is the only version the importer opens. A file of any
+other version, v7, v6 and v3 among them, is refused
+before the password hash.
+
+### v7 — Full Backup (refused)
+
+The same container as v8, with version byte `0x07` and the
+device's number as the JSON integer `device_index` in the
+snapshot's identity section. The app wrote v7 before v8
+and does not import it: a v7 backup file does not
+restore, and the importer refuses it before the password
+hash. The format is kept here, and as the `backup_v7`
+[test vector](test-vectors.md), so another implementation
+can check its derivations.
+
+### v6 — Full Backup (refused)
 
 ```text
 header = [0x06] || salt(16)
@@ -410,13 +432,12 @@ header || ciphertext
 - Limits: 32 MiB file, 64 MiB decompressed; the
   whole snapshot is validated before any write and
   the restore is one transaction on a fresh
-  installation. Source:
-  `core/vauchi-core/src/backup/snapshot/`.
+  installation.
 
-The exporter writes v7; the importer accepts v7, v6
-and v3. A reader from before v7 rejects a v7 file.
+The app does not import a v6 file: the importer refuses
+it before the password hash.
 
-### v3 — Full Backup (Legacy, still imported)
+### v3 — Full Backup (Legacy, refused)
 
 ```
 [0x03] || salt(16) || ciphertext
@@ -444,7 +465,11 @@ The v3 envelope carries the full account: identity
 master seed, contacts, your own card, and labels.
 Per-contact Double Ratchet state is **not** included
 — it is ephemeral by design and re-established on
-the next sync after restore. Source:
+the next sync after restore. The app does not import
+a v3 file: the importer refuses it before the password
+hash. The guardian backup keeps this envelope, with
+`version: 9` and v8's `device_number` in its identity
+section. Source:
 `core/vauchi-core/src/backup/full_backup.rs`.
 
 ### v2 — Identity-Only (Legacy)

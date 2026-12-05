@@ -301,11 +301,11 @@ rather than yielding garbage.
   `test_v2_wrong_password` and
   `backup_debug_output_carries_no_secrets_or_contact_data` in
   `backup_format_versioning_tests.rs` and `backup_boundary_tests.rs`;
-  for the current format,
-  `backup_v6_vector_decrypts_under_its_header_and_not_under_a_changed_one`
+  for the version 8 file the app writes today,
+  `backup_v8_vector_opens_its_real_payload_under_its_header_only`
   and
-  `backup_v6_vector_imports_with_production_argon2id_and_refuses_a_wrong_password`
-  in `protocol_test_vectors_tests.rs`
+  `backup_v8_vector_imports_with_production_argon2id_and_refuses_a_wrong_password`
+  in `protocol_test_vectors_backup_v7_tests.rs`
 
 ### 14. A duress unlock shows a decoy and sends nothing that reveals it
 
