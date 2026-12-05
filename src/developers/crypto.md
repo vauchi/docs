@@ -601,7 +601,7 @@ Paths are in the [core repository](https://gitlab.com/vauchi/core).
 
 | Module | Path |
 |--------|------|
-| Key Derivation | [`vauchi-core/src/crypto/kdf.rs`](https://gitlab.com/vauchi/core/-/blob/main/vauchi-core/src/crypto/kdf.rs) |
+| Key Derivation | [`vauchi-core/src/crypto/hkdf.rs`](https://gitlab.com/vauchi/core/-/blob/main/vauchi-core/src/crypto/hkdf.rs) |
 | Signing | [`vauchi-core/src/crypto/signing.rs`](https://gitlab.com/vauchi/core/-/blob/main/vauchi-core/src/crypto/signing.rs) |
 | Encryption | [`vauchi-core/src/crypto/encryption.rs`](https://gitlab.com/vauchi/core/-/blob/main/vauchi-core/src/crypto/encryption.rs) |
 | Double Ratchet | [`vauchi-core/src/crypto/ratchet.rs`](https://gitlab.com/vauchi/core/-/blob/main/vauchi-core/src/crypto/ratchet.rs) |

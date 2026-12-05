@@ -34,7 +34,7 @@ Core copy is right and this page is behind.
   byte for byte.
 - `X25519(a, B)` is the Diffie-Hellman output of secret `a` and public
   key `B`. The secrets in the file are the raw 32-byte scalars the
-  code loads with `X3DHKeyPair::from_bytes`.
+  code loads with `X25519KeyPair::from_bytes`.
 - Encryption is XChaCha20-Poly1305 in the tagged format from the
   [ciphertext format](crypto.md#ciphertext-format) section:
   one algorithm byte, a 24-byte nonce, the ciphertext, a 16-byte tag.
