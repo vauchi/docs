@@ -70,6 +70,10 @@ people back without dragging yesterday's throwaway keys along.
 Your identity, contacts, card, and labels return intact, and secure
 channels re-form on the next sync.
 
+A backup file in an older format, which earlier versions of the app
+wrote, does not restore: the app refuses it before it checks the
+password.
+
 ### How the backup is protected
 
 - **Encryption:** XChaCha20-Poly1305

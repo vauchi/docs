@@ -26,6 +26,10 @@ is a second one, whichever way you got back in: see
 
 ## Backup Restore
 
+A backup file in an older format, which earlier versions of the app
+wrote, does not restore: the app refuses it before it checks the
+password.
+
 If you have your encrypted backup and its password:
 
 ### Step 1: Start Fresh
