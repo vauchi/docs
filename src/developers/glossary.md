@@ -41,9 +41,15 @@ info string (e.g. `Vauchi_Mailbox_v1`); the full table is in the
 
 ## Protocol
 
-**X3DH** — Extended Triple Diffie-Hellman key agreement used at
-contact exchange to establish the initial shared secret. See
-[Contact Exchange](diagrams/contact-exchange.md).
+**X3DH** — Signal's Extended Triple Diffie-Hellman key agreement.
+Vauchi does not use it. A contact exchange agrees its first shared
+secret with X25519: one DH of two fresh keys for QR, NFC and link,
+two DH operations for Bluetooth, and the two-DH agreement
+(`TwoDhKeyAgreement`) for the relay-mediated exchange; none has
+prekeys. The name survives only in the HKDF labels
+`vauchi-x3dh-symmetric-v2` and `vauchi-x3dh-key-v2`, in the link
+payload's `x3dh_pubkey` field and in the names of test-vector entries.
+See [Key Agreement](crypto.md#key-agreement).
 
 **Double Ratchet** — Signal-style ratchet giving forward secrecy and
 break-in recovery for card updates between two contacts. Limits:

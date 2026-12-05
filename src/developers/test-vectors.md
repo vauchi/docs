@@ -40,8 +40,8 @@ Core copy is right and this page is behind.
   one algorithm byte, a 24-byte nonce, the ciphertext, a 16-byte tag.
 - The whole file, except the `backup`, `backup_v6` and `backup_v7`
   entries kept as an earlier run recorded them, was produced in one run
-  and is internally consistent: the X3DH shared key is the ratchet's
-  `x3dh_secret`, for example.
+  and is internally consistent: the shared key of the `x3dh` entry is
+  the ratchet's `x3dh_secret`, for example.
 
 ## How to run them
 
@@ -75,13 +75,14 @@ Everything an identity owns comes from one 32-byte master seed.
   `HKDF(seed, device_exchange_info || index)`, with the index as a
   little-endian 32-bit integer. The vector uses device index 0.
 
-### `x3dh`: the shared key of an asymmetric exchange
+### `x3dh`: the two-DH agreement of the relay exchange
 
-In a one-directional exchange (NFC, BLE and the link exchange) the
-initiator holds a static key and makes an ephemeral one; the responder
-holds a static key and contributes nothing fresh. The code calls this
-X3DH; it is two Diffie-Hellman operations, with no signed or one-time
-prekey on the responder's side. Both sides compute:
+The entry keeps its historical name; the agreement is not Signal's
+X3DH. Only the relay-mediated exchange uses it: the initiator holds a
+static key and makes an ephemeral one; the responder holds a static key
+and contributes nothing fresh. It is two Diffie-Hellman operations, with
+no signed or one-time prekey on the responder's side. Both sides
+compute:
 
 ```text
 DH1 = X25519(initiator static, responder static)
@@ -90,22 +91,23 @@ shared_key = HKDF(salt = none, ikm = DH1 || DH2, info)
 ```
 
 The vector records all three key pairs, both Diffie-Hellman outputs and
-the shared key. The test recomputes it through `X3DH::respond`, the
-responder's function, because the initiator's function draws its
-ephemeral key at random and cannot be replayed. The initiator reaches
-the same key; the `x3dh_vector_matches_the_responder_derivation_and_its_formula`
+the shared key. The test recomputes it through
+`TwoDhKeyAgreement::respond`, the responder's function, because the
+initiator's function draws its ephemeral key at random and cannot be
+replayed. The initiator reaches the same key; the
+`key_agreement_vector_matches_the_responder_derivation_and_its_formula`
 test also checks the formula by hand.
 
-The symmetric variant used by the QR exchange, where both sides
+The symmetric derivation the QR exchange uses, where both sides
 contribute an ephemeral key and the `info` carries both identity keys
-in sorted order, has no standalone function in Core yet and is not in
-this file. Its derivation is described under
-[X3DH Key Agreement](crypto.md#x3dh-key-agreement).
+in sorted order, is a different agreement; its vector is `qr_symmetric`
+below and its derivation is described under
+[Key Agreement](crypto.md#key-agreement).
 
 ### `ratchet`: one Double Ratchet step and one message
 
-After X3DH, the initiator starts a Double Ratchet with the responder's
-ratchet key:
+After the key agreement, the initiator starts a Double Ratchet with the
+responder's ratchet key:
 
 ```text
 root_key || send_chain_key_0 =
@@ -307,6 +309,11 @@ signature      = Ed25519(identity, "vauchi-link-bootstrap-v3" || nonce
                          || initiator ephemeral || responder ephemeral || JSON)
 link_shared_key = HKDF(X25519(x3dh_i, x3dh_r), "vauchi-link-shared-key-v1")
 ```
+
+`x3dh_i` and `x3dh_r` are the two sides' per-exchange keys, which the
+payload carries in its `x3dh_pubkey` field; the names are historical,
+and the shared key comes from one DH, not from the two-DH agreement of
+the `x3dh` entry.
 
 The vector records every input, including a card with a fixed id so
 the payload is reproducible byte for byte. The test parses the link,

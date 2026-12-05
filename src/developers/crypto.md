@@ -11,7 +11,7 @@ Concise reference for all cryptographic operations in Vauchi.
 | Purpose | Algorithm | Library | Notes |
 |---------|-----------|---------|-------|
 | **Signing** | Ed25519 | `ed25519-dalek` | Identity, registry |
-| **Key Exchange** | X25519 | `x25519-dalek` | X3DH + identity binding |
+| **Key Exchange** | X25519 | `x25519-dalek` | One or two DH per exchange mode, no prekeys |
 | **Sym. Encrypt** | XChaCha20-Poly1305 | `chacha20poly1305` | 192-bit nonce |
 | **Forward Secrecy** | Double Ratchet | `hkdf` + `hmac` | Chain limit 2000 |
 | **Key Derivation** | HKDF-SHA256 | `hkdf` | RFC 5869 |
@@ -92,8 +92,8 @@ domain string as info. All derivations use
 | `Vauchi_Shred_Key_v2` | SMK derivation from master seed |
 | `Vauchi_Storage_Key_v2` | SEK derivation from SMK |
 | `Vauchi_FileKey_Key_v2` | FKEK derivation from SMK |
-| `vauchi-x3dh-symmetric-v2` | X3DH transcript binding (4-key HKDF info) |
-| `vauchi-x3dh-key-v2` | X3DH key agreement derivation |
+| `vauchi-x3dh-symmetric-v2` | QR exchange key, transcript binding (4-key HKDF info); historical name |
+| `vauchi-x3dh-key-v2` | Two-DH key agreement of the relay exchange; historical name |
 | `Vauchi_Root_Ratchet` | DH ratchet root key step |
 | `Vauchi_Message_Key` | Symmetric ratchet message key |
 | `Vauchi_Chain_Key` | Symmetric ratchet chain key advance |
@@ -152,9 +152,24 @@ Messages > 4 KB: rounded to next 256-byte boundary.
 
 Format: `[4-byte BE length prefix] [plaintext] [random padding]`
 
-## X3DH Key Agreement
+## Key Agreement
 
-Full X3DH with identity binding (no signed pre-keys):
+Every exchange agrees its key from X25519 keys the two sides pass to
+each other in that exchange; no prekeys are published in advance.
+Which Diffie-Hellman operations run depends on the mode:
+
+- QR, NFC and link exchange: one DH of the two sides' fresh exchange
+  keys.
+- Bluetooth: two DH operations, the identity exchange keys with each
+  other and the ephemeral keys with each other.
+- Relay-mediated exchange: the two-DH agreement
+  (`TwoDhKeyAgreement`) described at the end of this section.
+
+None of them is Signal's X3DH, which adds a signed prekey and an
+optional one-time prekey on the responder's side. The name survives in
+the HKDF labels `vauchi-x3dh-symmetric-v2` and `vauchi-x3dh-key-v2` and
+in the link payload's `x3dh_pubkey` field, which stay so that derived
+keys and the wire format do not change.
 
 ### QR / Mutual Exchange (Symmetric)
 
@@ -171,8 +186,11 @@ Both sides:
 
 ### NFC/BLE Exchange
 
-Same as Mutual QR — fresh ephemeral keys on both
-sides, HKDF-derived shared secret.
+NFC is like mutual QR: fresh keys on both sides, one DH, an
+HKDF-derived shared secret (`vauchi-nfc-handshake-v1`). Bluetooth
+computes two DH operations, identity exchange key with identity
+exchange key and ephemeral with ephemeral, and derives the session key
+from both (`vauchi-ble-handshake-v4`).
 
 ### Link Exchange (Asynchronous, via Relay Escrow)
 
@@ -255,9 +273,11 @@ and keys, and rejects anything else, so a relay or a link reader cannot
 rewrite the card, substitute a key or a relay address, or replay a
 payload into another exchange.
 
-**Completion.** With the peer's identity and X3DH keys, both sides run
-the full X3DH below (`vauchi-x3dh-key-v2`), derive the same shared
-key, and start the Double Ratchet. The contact id is the hex of the
+**Completion.** Each side derives the same shared key from one DH of
+its own per-exchange key and the peer's, which the payload carries in
+the `x3dh_pubkey` field (a historical name):
+`HKDF(X25519(own, peer), info="vauchi-link-shared-key-v1")`. Both then
+start the Double Ratchet. The contact id is the hex of the
 peer's identity key. Completing twice keeps the existing contact and
 its ratchet; a link that leads back to our own identity is rejected;
 the per-identity contact limit applies.
@@ -282,8 +302,9 @@ The short code only finds the offer; it authenticates nothing.
 
 1. The initiator starts the exchange and gets a short numeric code.
 2. The responder enters the code and claims the exchange. The
-   responder acts as the X3DH initiator and generates the ephemeral
-   key; the offer's owner acts as the X3DH responder.
+   responder acts as the initiator of the two-DH agreement below and
+   generates the ephemeral key; the offer's owner acts as the
+   agreement's responder.
 3. The initiator completes the exchange once the claim arrives.
 4. Both sides compare the fingerprint their device shows.
 
@@ -292,7 +313,7 @@ shared secret to both identities and is the same on both sides whoever
 started:
 
 ```
-tag ← HMAC-SHA256(key=shared_x3dh_secret,
+tag ← HMAC-SHA256(key=shared_secret,
                   "vauchi-relay-exchange-sas-v1" || sort(identity_a, identity_b))
 fingerprint ← all 32 tag bytes, lowercase hex, eight groups of eight
               characters separated by hyphens
@@ -304,9 +325,11 @@ the relay can choose both transcripts adaptively, so a short code would
 fall to a collision search. The protocol does not wait for the
 comparison: the contact exists whether or not anyone compares.
 
-### Full X3DH (Asymmetric)
+### Two-DH Agreement (Asymmetric)
 
-Used by link and relay-mediated exchanges, where one side moves first:
+Used only by the relay-mediated exchange, where one side moves first
+(`TwoDhKeyAgreement` in `exchange/key_agreement.rs`; the claiming side
+computes the same two terms inline):
 
 ```
 DH1 ← our_static × their_static        (identity binding)
@@ -314,17 +337,27 @@ DH2 ← ephemeral × their_static         (initiator)  |  our_static × their_ep
 shared ← HKDF(ikm=DH1 || DH2, salt=None, info="vauchi-x3dh-key-v2")
 ```
 
-The name follows the code; the construction is two Diffie-Hellman
-operations, not Signal's three or four. The responder contributes only
-its long-term key: there is no signed prekey and no one-time prekey, and
-the one ephemeral is the initiator's. So at this layer a responder's
-long-term key, if it leaks together with the transcript, yields both
-DH outputs. What keeps past messages secret is the Double Ratchet
-below: both sides seed it with fresh keys (`bootstrap_exchange_ratchet`
-in `exchange/ratchet_bootstrap.rs`), so every message key also depends
-on key pairs that were destroyed after use. The shared secret is bound
-to both long-term keys, so a stolen session key cannot be used to
-impersonate either side to the other.
+Two Diffie-Hellman operations, both with the responder's static key.
+It is not Signal's X3DH: there is no signed prekey, no one-time prekey
+and no third DH. The claiming side is the initiator and brings its
+long-term exchange key and a fresh ephemeral key; the offer's owner is
+the responder, and its static key is the key the offer carries,
+generated fresh for that offer. The responder contributes no ephemeral
+key.
+
+What a later key compromise reveals:
+
+- **The responder's static key** reveals every session it responded
+  to: both DH terms use it, and the initiator's static and ephemeral
+  public keys are the only other inputs.
+- **The initiator's static key alone** does not: it gives DH1, but DH2
+  needs the initiator's ephemeral secret, which is consumed when the
+  agreement runs, or the responder's static key.
+- **Identity binding.** DH1 ties the secret to both static keys, so an
+  initiator that does not hold the static key it claims cannot compute
+  the secret. This does not prevent key-compromise impersonation of the
+  responder: whoever holds the responder's static key computes both
+  terms for any initiator it claims to be.
 
 ## Double Ratchet
 
@@ -634,8 +667,8 @@ Paths are in the [core repository](https://gitlab.com/vauchi/core).
 | CEK | [`vauchi-core/src/crypto/cek.rs`](https://gitlab.com/vauchi/core/-/blob/main/vauchi-core/src/crypto/cek.rs) |
 | Shredding | [`vauchi-core/src/crypto/shredding.rs`](https://gitlab.com/vauchi/core/-/blob/main/vauchi-core/src/crypto/shredding.rs) |
 | Password KDF | [`vauchi-core/src/crypto/password_kdf.rs`](https://gitlab.com/vauchi/core/-/blob/main/vauchi-core/src/crypto/password_kdf.rs) |
-| X3DH | [`vauchi-core/src/exchange/x3dh.rs`](https://gitlab.com/vauchi/core/-/blob/main/vauchi-core/src/exchange/x3dh.rs) |
-| X3DH Session (Symmetric) | [`vauchi-core/src/exchange/session.rs`](https://gitlab.com/vauchi/core/-/blob/main/vauchi-core/src/exchange/session.rs) |
+| Two-DH Key Agreement | [`vauchi-core/src/exchange/key_agreement.rs`](https://gitlab.com/vauchi/core/-/blob/main/vauchi-core/src/exchange/key_agreement.rs) |
+| Exchange Session (Symmetric) | [`vauchi-core/src/exchange/session.rs`](https://gitlab.com/vauchi/core/-/blob/main/vauchi-core/src/exchange/session.rs) |
 | Link Exchange | [`vauchi-core/src/exchange/link_mode.rs`](https://gitlab.com/vauchi/core/-/blob/main/vauchi-core/src/exchange/link_mode.rs) |
 | Relay Escrow Keys | [`vauchi-core/src/exchange/escrow.rs`](https://gitlab.com/vauchi/core/-/blob/main/vauchi-core/src/exchange/escrow.rs) |
 | Relay exchange fingerprint | [`vauchi-core/src/exchange/relay_exchange.rs`](https://gitlab.com/vauchi/core/-/blob/main/vauchi-core/src/exchange/relay_exchange.rs) |

@@ -180,7 +180,7 @@ the wrong identity fails.
   `test_transcript_binding_includes_identity_keys` and
   `test_transcript_binding_includes_ephemeral_keys` in
   `exchange_ceremony_tests.rs`, which exercise the symmetric
-  derivation the QR exchange uses. The `exchange_x3dh_tests.rs` tests
+  derivation the QR exchange uses. The `exchange_key_agreement_tests.rs` tests
   cover the two-DH agreement of the relay-mediated exchange, not this
   one.
 
@@ -537,8 +537,8 @@ threat model keeps the full list.
   test named above. The property-based tests use `proptest`; a
   counterexample that is ever found becomes a permanent regression
   test. The [test vectors](test-vectors.md) are part of the suite: an
-  independent implementation can check its key derivations, X3DH,
-  ratchet, mailbox tokens and backup format against them.
+  independent implementation can check its key derivations, key
+  agreements, ratchet, mailbox tokens and backup format against them.
 - **Formal models**: see [Formal Verification](formal-verification.md).
   `core/ci/formal-verification.sh` runs the Kani
   parser proofs in the `test:formal-code` job on every change to the
