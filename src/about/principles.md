@@ -85,7 +85,7 @@ Simplicity and beauty go hand in hand — and beauty is personal.
 | Principle | Statement |
 |---|---|
 | **Proximity Full Trust** | QR + BLE/ultrasonic; remote restricted. A Bluetooth handshake reaches it only once the displayer pins the scanner; today it gives Standard trust |
-| **Audited Crypto Only** | Established crates, audited where an audit exists; no custom crypto. The SPAKE2 crate behind Link exchange has no audit |
+| **No Custom Crypto** | Established, widely used libraries; audited where an audit exists; no cryptography of our own design. |
 | **Forward Secrecy** | Double Ratchet; past messages safe if keys leak |
 | **Memory Safety** | Rust enforced; no unsafe in crypto paths |
 | **Defense in Depth** | Multiple layers: encryption, signing, verification |
