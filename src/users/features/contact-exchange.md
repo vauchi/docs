@@ -112,7 +112,7 @@ The moment it completes:
 | Property | Mechanism |
 |----------|-----------|
 | Proximity required | Ultrasonic handshake (iOS); manual confirm elsewhere |
-| No man-in-the-middle | X3DH key agreement bound to identity keys |
+| No man-in-the-middle | Key agreement bound to both people's identity keys |
 | Forward secrecy | Ephemeral keys discarded after exchange |
 | Replay prevention | One-time token, 5-minute expiry |
 | Card authenticity | Ed25519 signature on every card |

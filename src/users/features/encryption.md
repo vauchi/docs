@@ -46,7 +46,7 @@ ancient piece of cryptographic theatre — agreeing on a secret in the
 open that only the two of them end up knowing:
 
 1. You scan their QR code (it carries their public key)
-2. Both devices run **X3DH** key agreement
+2. Both devices combine their keys in a **key agreement** (X25519)
 3. A shared secret emerges that only the two of you possess
 4. Everything from then on is encrypted under it
 
@@ -54,11 +54,11 @@ open that only the two of them end up knowing:
 flowchart TB
     YK["Your Keys"]
     TK["Their Keys"]
-    X3DH["X3DH Key Agreement"]
+    KA["Key Agreement"]
     UK["Unique encryption key<br/>(known only to you two)"]
-    YK --> X3DH
-    TK --> X3DH
-    X3DH --> UK
+    YK --> KA
+    TK --> KA
+    KA --> UK
 ```
 
 ### Updates between contacts
