@@ -66,6 +66,6 @@ Every feature traces back to a small set of
 
 1. **Privacy is a right** — encrypted by default, never tracked
 2. **Trust is earned in person** — a real meeting, not an account lookup
-3. **Quality comes from rigour** — tested, audited cryptography
+3. **Quality comes from rigour** — tested cryptography on established libraries
 4. **Simplicity serves the user** — do one thing, properly
 5. **Beauty adapts to the user** — it should feel like yours

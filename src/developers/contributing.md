@@ -136,11 +136,12 @@ Use GitLab MR reference format: `{group}/{project}!{mr_number}`
 
 ### Rust
 
-- Use RustCrypto crates: audited (`ed25519-dalek`,
-  `x25519-dalek` — Trail of Bits),
-  IETF-standardized (`chacha20poly1305`, `argon2`),
-  well-established (`sha2`, `hmac`, `hkdf`);
-  `aws-lc-rs` for TLS only (via rustls)
+- Use the established crates Core already depends on: dalek-cryptography's
+  (`ed25519-dalek`, `x25519-dalek`) and RustCrypto's
+  (`chacha20poly1305`, `argon2`, `sha2`, `hmac`, `hkdf`);
+  `aws-lc-rs` for TLS only (via rustls). Which of them have a published
+  audit, and of which version, is in
+  [Libraries and audits](crypto.md#libraries-and-audits)
 - Never mock crypto in tests
 - 90%+ test coverage for vauchi-core
 - Use `Result`/`Option`, fail fast

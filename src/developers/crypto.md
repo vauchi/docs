@@ -26,6 +26,31 @@ close the
 harvest-now-decrypt-later gap on relay-carried ciphertext; signatures
 (Ed25519) migrate later since they are not harvest-now-forge-later.
 
+### Libraries and audits
+
+The cryptographic libraries Core depends on, the version requirement
+in `vauchi-core/Cargo.toml` on `main`, and every published audit of
+them we know of. Both audits below examined versions older than the
+ones Core uses. Vauchi's own code is another matter: no external
+cryptographic audit has been performed yet.
+
+| Library | What Core uses it for | Version Core pins | Audit | Link |
+|---------|-----------------------|-------------------|-------|------|
+| `ed25519-dalek` | Ed25519 signatures | 3.0 | Quarkslab, 2019, commissioned by Tari Labs: 1.0.0-pre.1, brief overview only | [Quarkslab report][quarkslab-dalek] |
+| `x25519-dalek` | X25519 key agreement | 3.0 | Quarkslab, 2019, commissioned by Tari Labs: 0.5.2, brief overview only | [Quarkslab report][quarkslab-dalek] |
+| `curve25519-dalek` | The curve arithmetic under the two crates above | Not pinned directly; `Cargo.lock` resolves 5.1.0 | Quarkslab, 2019, commissioned by Tari Labs: 1.2.1, in depth | [Quarkslab report][quarkslab-dalek] |
+| `subtle` | Constant-time comparisons | 2.6 | Quarkslab, 2019, commissioned by Tari Labs: 2.1.0, in depth | [Quarkslab report][quarkslab-dalek] |
+| `chacha20poly1305` | XChaCha20-Poly1305 encryption | 0.10.1 | NCC Group, 2020, commissioned by MobileCoin: the RustCrypto ChaCha20Poly1305 implementation; the version in scope is not stated here | [NCC Group report][ncc-rustcrypto] |
+| `argon2` | Argon2id password key derivation | 0.5.3 | None published | — |
+| `hkdf` | HKDF-SHA256 key derivation | 0.12 | None published | — |
+| `hmac` | HMAC-SHA256, with `hkdf` in the Double Ratchet | 0.12 | None published | — |
+| `sha2` | SHA-256 and SHA-512 hashes | 0.10 | None published | — |
+| `spake2` | The six-digit code check of the [Link Exchange](#link-exchange-asynchronous-via-relay-escrow), from Vauchi's fork of RustCrypto's crate | =0.5.0-pre.0 (fork tag `v0.5.0-pre.0+vauchi.1`) | None: its README says it has never had an independent audit, and neither has the fork | [Fork README][spake2-fork] |
+
+[quarkslab-dalek]: https://blog.quarkslab.com/security-audit-of-dalek-libraries.html
+[ncc-rustcrypto]: https://www.nccgroup.com/research/public-report-rustcrypto-aesgcm-and-chacha20pluspoly1305-implementation-review/
+[spake2-fork]: https://gitlab.com/vauchi/utils/spake2
+
 ## Key Types
 
 ### Identity Keys

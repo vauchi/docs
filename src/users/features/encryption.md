@@ -94,12 +94,17 @@ It treats every message key as disposable, so stealing one is worth little; a st
 | Key derivation | HKDF-SHA256 | Derives keys from seeds |
 | Password KDF | Argon2id | Protects backups |
 
-Nothing here is home-rolled. It's built on well-known, audited Rust
-libraries. The signing and key-agreement crates (`ed25519-dalek`,
-`x25519-dalek`) were professionally audited by Trail of Bits; the
-encryption and KDF crates (`chacha20poly1305`, `argon2`) implement
-IETF-standardised algorithms. In cryptography, *boring and reviewed*
-beats *clever and new* every single time.
+Nothing here is home-rolled. It's built on widely used open
+libraries. Two independent reviews covered earlier versions of some of
+them: the curve library behind signing and key agreement, and the
+encryption library. The SPAKE2 library that checks the six-digit code
+when you exchange cards by link has had no review, and an in-person
+exchange does not use it. Vauchi's own code is another matter: no
+external cryptographic audit has been performed yet. The
+[library table](../../developers/crypto.md#libraries-and-audits) lists
+each library, the version Vauchi uses and its audit, if any. In
+cryptography, *boring and reviewed* beats *clever and new* every single
+time.
 
 ## What the relay server sees
 
