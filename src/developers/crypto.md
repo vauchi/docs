@@ -472,18 +472,34 @@ hash. The guardian backup keeps this envelope, with
 section. Source:
 `core/vauchi-core/src/backup/full_backup.rs`.
 
-### v2 — Identity-Only (Legacy)
+### v4 — Identity-Only (Current)
 
 ```
-[0x02] || salt(16) || ciphertext
+[0x04] || salt(16) || ciphertext
 ```
 
 - Key derivation: Argon2id (m=64MB, t=3, p=4)
 - Cipher: XChaCha20-Poly1305
 - Plaintext:
+  `display_name_len(4) || display_name || master_seed(32) || device_number(16) || device_name_len(4) || device_name`,
+  the device number's field holding its little-endian
+  bytes, then 12 zero bytes
+- The importer opens v4 only; any other version, v2
+  among them, is refused before the password hash.
+  Source: `core/vauchi-core/src/identity/mod.rs`
+
+### v2 — Identity-Only (Legacy, refused)
+
+```
+[0x02] || salt(16) || ciphertext
+```
+
+- Key derivation and cipher as for v4
+- Plaintext:
   `display_name_len(4) || display_name || master_seed(32) || device_index(4) || device_name_len(4) || device_name`
-- **Status:** Superseded. Read path retained for
-  migration; new backups are written as v6.
+- **Status:** Refused. The app does not import a v2
+  file: an identity-only backup in this format does
+  not restore.
 
 ### v1 (Removed)
 
