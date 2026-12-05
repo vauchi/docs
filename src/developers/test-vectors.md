@@ -16,7 +16,7 @@ Vauchi ships one file of vectors, produced by the functions in
   [`vauchi-core/tests/fixtures/test-vectors/vauchi-protocol-vectors-v1.json`](https://gitlab.com/vauchi/core/-/blob/main/vauchi-core/tests/fixtures/test-vectors/vauchi-protocol-vectors-v1.json)
 - the tests that read it and recompute every value:
   [`vauchi-core/tests/it/protocol_test_vectors_tests.rs`](https://gitlab.com/vauchi/core/-/blob/main/vauchi-core/tests/it/protocol_test_vectors_tests.rs),
-  and for `backup_v7`
+  and for `backup_v7` and `backup_v8`
   [`protocol_test_vectors_backup_v7_tests.rs`](https://gitlab.com/vauchi/core/-/blob/main/vauchi-core/tests/it/protocol_test_vectors_backup_v7_tests.rs)
 - a copy of the file at the bottom of this page, and as a download:
   [vauchi-protocol-vectors-v1.json](test-vectors/vauchi-protocol-vectors-v1.json)
@@ -38,8 +38,10 @@ Core copy is right and this page is behind.
 - Encryption is XChaCha20-Poly1305 in the tagged format from the
   [ciphertext format](crypto.md#ciphertext-format) section:
   one algorithm byte, a 24-byte nonce, the ciphertext, a 16-byte tag.
-- The whole file was produced in one run and is internally consistent:
-  the X3DH shared key is the ratchet's `x3dh_secret`, for example.
+- The whole file, except the `backup`, `backup_v6` and `backup_v7`
+  entries kept as an earlier run recorded them, was produced in one run
+  and is internally consistent: the X3DH shared key is the ratchet's
+  `x3dh_secret`, for example.
 
 ## How to run them
 
@@ -153,7 +155,7 @@ themselves.
 
 ### `backup`: a v3 backup and its key
 
-A full backup is:
+A v3 full backup is:
 
 ```text
 0x03 || salt (16 bytes) || XChaCha20-Poly1305(key, zlib(JSON envelope))
@@ -168,15 +170,19 @@ final key, and names the display name, master seed, device and
 creation time the envelope must contain. The envelope in this vector
 holds no contacts.
 
-Two tests cover it. One starts from the recorded Argon2id output and
-runs in every build. The other starts from the password and runs only
-in builds with production Argon2id parameters, where it also imports
-the backup through the same function the apps use.
+The app does not import a v3 file: the importer refuses it before the
+password hash. The entry is kept as recorded, so another implementation
+can check its derivation.
+
+Two tests cover it, both in every build. One starts from the recorded
+Argon2id output and opens the file by hand. The other hands the file
+and its password to the function the apps import backups through and
+checks that it is refused as an unsupported version, that no Argon2id
+derivation ran and that nothing was restored.
 
 ### `backup_v6`: the backup before v7
 
-A v3 file is still imported, and so is v6, whose header is in the
-clear and authenticated:
+The v6 header is in the clear and authenticated:
 
 ```text
 header = 0x06 || salt (16 bytes)
@@ -190,15 +196,18 @@ or salt was changed fails the tag instead of decrypting to garbage.
 The vector records the password, the salt, the header, the Argon2id
 output, the final key and the complete file, and names the display
 name, master seed, device and creation time the snapshot must contain;
-the snapshot holds no contacts. The same two tests as for v3 cover it:
-one opens the file from the recorded Argon2id output in every build
-and checks that a changed header is refused, the other imports it
-through the apps' own function in builds with production parameters
-and checks that a wrong password is refused.
+the snapshot holds no contacts.
 
-### `backup_v7`: the backup the app writes today
+The app does not import a v6 file either: the importer refuses it
+before the password hash, and the entry is kept as recorded. Two tests
+cover it, both in every build, as for v3: one opens the file from the
+recorded Argon2id output and checks that a changed header is refused,
+the other checks that the apps' own import function refuses the file
+before the password hash and restores nothing.
 
-A new backup holds two payloads of one size behind a clear,
+### `backup_v7`: the backup before version 8
+
+A v7 backup holds two payloads of one size behind a clear,
 authenticated header:
 
 ```text
@@ -216,11 +225,48 @@ frame under a random key, as in this vector. `real_slot` says which
 payload the password opens. The vector records the password, the file
 id, both salts, the header, the Argon2id output and the final key for
 that slot, and the complete file, and names the display name, master
-seed, device and creation time the snapshot must contain. Two tests
-cover it. One opens the real payload from the recorded Argon2id output
-in every build and checks that a changed header is refused. The other
-imports the file through the apps' own function in builds with
-production parameters and checks that a wrong password is refused.
+seed, device and creation time the snapshot must contain.
+
+The app does not import a v7 file: a backup made in this format does
+not restore. The importer refuses it before the password hash, as it
+does v6 and v3, and the entry is kept as recorded. Two tests cover it,
+both in every build. One opens the real payload from the recorded
+Argon2id output and checks that a changed header is refused and that
+the other payload does not open under the same key. The other checks
+that the apps' own import function refuses the file before the
+password hash and restores nothing.
+
+### `backup_v8`: the backup the app writes today
+
+Version 8 is the v7 container with version byte `0x08`; the payload
+key keeps its v7 label:
+
+```text
+header  = 0x08 || file_id (16 bytes) || salt_0 (16) || salt_1 (16)
+file    = header || P_0 || P_1
+P_i     = XChaCha20-Poly1305(K_i, frame_i; AD = header)
+K_i     = HKDF-expand(HKDF-extract(salt = none, Argon2id(password_i, salt_i)),
+                      "vauchi-backup-v7-payload", 32 bytes)
+frame_i = u32_be(len(z_i)) || z_i || zero bytes up to the bucket
+z_i     = zlib(JSON snapshot)
+```
+
+The snapshot says `version: 8`. Its identity section names the device
+by `device_number`, the device number's 16-byte field (its
+little-endian bytes, then zeros) as 32 lower-case hex digits, where v7
+had the integer `device_index`. Version 8 is the only version the
+importer opens. The vector records the same values as `backup_v7`, with
+`device_number` in place of the device index, and its file comes from
+the exporter. Three tests cover it. One opens the real payload from the
+recorded Argon2id output in every build, checks that a changed header
+is refused and that the other payload does not open under the same
+key, and checks the snapshot's `device_number`. The other two run only
+in builds with production Argon2id parameters. One derives the recorded
+Argon2id output from the password, checks that a wrong password
+restores nothing, and imports the file through the apps' own function;
+the other exports a new file and imports it. Both check that the
+restored install is a new device of the identity, not the backed-up
+one.
 
 ### `qr_symmetric`: the mutual QR exchange
 
