@@ -72,6 +72,12 @@ after updating to see if it's gone.
   someone believes it is up to you: a decoy of a few contacts may not
   convince a close look. Add enough to it that it reads like your own
   lightly used app.
+- <a id="emergency-broadcast"></a>**There is no emergency broadcast in
+  this version** — Vauchi cannot yet deliver an alert to your contacts,
+  so the app does not offer one. Nothing in Vauchi tells anyone that you
+  need help, and unlocking with the duress PIN alerts no one either. If
+  you are in danger, reach people another way. An emergency broadcast
+  that alerts contacts you choose is planned.
 - <a id="post-quantum"></a>**Encryption is not yet quantum-resistant**
   — Today your phone and a contact's phone agree on their secret key
   with an older method that a large enough quantum computer could
