@@ -304,9 +304,12 @@ handshake_gate = hex(SHA-256(nonce || "handshake"))      presence and epk slots 
 dh             = X25519(responder ephemeral, initiator ephemeral)
 escrow gate    = hex(SHA-256(HKDF(dh, "vauchi-escrow-gate-v1")))   slots alike
 card_key       = HKDF(dh, "vauchi-escrow-card-key-v1")
-payload        = 0x03 || signature || JSON { identity key, x3dh key, relay_url, card }
-signature      = Ed25519(identity, "vauchi-link-bootstrap-v3" || nonce
+payload        = 0x04 || signature || JSON { identity key, x3dh key, relay_url, card,
+                                             registry } || proof
+signature      = Ed25519(identity, "vauchi-link-bootstrap-v4" || nonce
                          || initiator ephemeral || responder ephemeral || JSON)
+proof          = Ed25519(device, "vauchi-link-device-proof-v4" || signature
+                         || the message the signature covers)
 link_shared_key = HKDF(X25519(x3dh_i, x3dh_r), "vauchi-link-shared-key-v1")
 ```
 
@@ -315,13 +318,15 @@ payload carries in its `x3dh_pubkey` field; the names are historical,
 and the shared key comes from one DH, not from the two-DH agreement of
 the `x3dh` entry.
 
-The vector records every input, including a card with a fixed id so
-the payload is reproducible byte for byte. The test parses the link,
+The vector records every input, including a card with a fixed id and
+a registry of one device whose key comes from a fixed seed, so the
+payload is reproducible byte for byte. The test parses the link,
 checks the slot formula against the shipped link generator, derives
 the escrow under both roles, opens a card sealed by the shipped
-escrow keys with the recorded card key, reproduces the payload,
-verifies its signature and refuses it with one flipped bit, and
-derives the shared key from both sides.
+escrow keys with the recorded card key, reproduces the registry, the
+payload and its device proof, verifies the signature and refuses the
+payload with one flipped bit, and derives the shared key from both
+sides.
 
 ### `recovery_proof`: the stored recovery proof
 

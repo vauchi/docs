@@ -256,12 +256,19 @@ Each side encrypts its card payload with `card_key` and deposits it in
 its slot; each retrieves the other's. Deposits expire after seven
 days.
 
-**The signed bootstrap.** The card payload is version 3 only:
+**The signed bootstrap.** The card payload is version 4 only:
 
 ```
-[0x03] || signature[64] || JSON { identity_pubkey, x3dh_pubkey, relay_url, card }
-signature ← Ed25519(identity) over "vauchi-link-bootstrap-v3" || nonce || pk_i || pk_r || JSON
+[0x04] || signature[64] || JSON { identity_pubkey, x3dh_pubkey, relay_url, card, registry } [|| proof[64]]
+signature ← Ed25519(identity) over "vauchi-link-bootstrap-v4" || nonce || pk_i || pk_r || JSON
+proof     ← Ed25519(device) over "vauchi-link-device-proof-v4" || signature || signed message
 ```
+
+`registry` is the sender's signed list of its own devices, as a JSON
+string, or the empty string when the sender carries none. A payload
+with a registry ends with the proof, made by the signing key of the
+device that signed the registry: it binds the registry to this payload
+and this exchange.
 
 The signature covers the whole payload, the card included, and the
 exchange it was made for: the link's nonce and both ephemeral keys.
