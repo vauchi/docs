@@ -577,14 +577,21 @@ is under review and not in the app; see the
 
 ### Planned: mailbox cohorts (not in the app)
 
-**Designed against**: the application relay alone,
-and the application relay working together with
-the OHTTP relay, for the writes of an update.
-Through the first pilot one organisation, the one
-running Vauchi, runs both relays, so the hiding
-holds against outsiders and a relay host broken
-into, not against that organisation. A separate
-operator for the OHTTP relay comes before release.
+**The goal**: Vauchi's relays cannot reconstruct
+who is in touch with whom, against the application
+relay alone and working together with the OHTTP
+relay, at every size Vauchi grows to. Mailbox
+cohorts are designed against both, for the writes
+of an update.
+
+**Its limit in the alpha**: Through the alpha one
+organisation runs both relays. By watching alone
+it cannot tell who writes to whom in a cohort; it
+can tie each device to its address and its open
+minutes, rank people who are online together, and
+nothing yet stops it holding back records to learn
+more. A separate operator for the OHTTP relay
+comes before release.
 
 **What it would hide**: who writes to whom among
 the members of a cohort. Every member downloads the

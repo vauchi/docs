@@ -40,6 +40,12 @@ Vauchi grows to. Mailbox cohorts are how, and the first test release
 (the alpha) is planned to ship with them. Until it does, the limits in
 the [threat model](developers/threat-model.md) apply as they are today.
 
+**Its limit in the alpha.** Through the alpha one organisation runs both
+relays. By watching alone it cannot tell who writes to whom in a cohort;
+it can tie each device to its address and its open minutes, rank people
+who are online together, and nothing yet stops it holding back records to
+learn more. A separate operator for the OHTTP relay comes before release.
+
 This design is not in the app. It exists as a written design, as
 research models, and as first parts of its code, in the app's core and
 on the relay, that nothing uses yet. AI models from three providers
