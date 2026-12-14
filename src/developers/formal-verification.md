@@ -59,8 +59,8 @@ instances in Quint. Examples:
 - `ble_handshake.spthy`'s scanner lemma is verified as written and
   falsified with `-DRADIO_ONLY`; its displayer lemma must stay
   falsified, as written and with `-DQR_PRIVATE`.
-- The Quint device-link model must hold its invariant on a reliable
-  relay and must violate it both on a lossy relay and in the
+- The Quint device-link model must hold its invariants on a reliable
+  relay and on a lossy relay, and must violate one of them in the
   pre-fix instance it was written to expose. The Bluetooth and
   multi-stage machines each carry a pre-fix or sentinel instance that
   must violate the invariant the shipped instance holds.
@@ -219,8 +219,9 @@ where the two machines can end up.
 
 - `joiner_seed_implies_registered`: a joiner that holds the seed is a
   registered device.
-- `no_device_registered_for_a_failed_joiner`: a joiner that failed or
-  timed out is never registered.
+- `no_device_registered_for_a_failed_joiner`: the device of a joiner
+  that failed, timed out or cancelled is never made active; on a lossy
+  relay it can stay pending.
 
 Run it with:
 

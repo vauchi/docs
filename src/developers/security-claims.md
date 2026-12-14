@@ -385,10 +385,9 @@ a photograph of the link QR alone does not give it away. With access to
 the relay, a photographed or leaked link QR does, and lets the attacker
 choose which device identity joins. The QR expires after five minutes.
 
-- Status: **Partial**. Under a lossy relay, a device whose joiner gave
-  up can still be registered; CI asserts that violation. Every linked
-  device receives the identity seed; per-device subkeys that would
-  contain a leak are planned, see the [Roadmap](../roadmap.md) for
+- Status: **Partial**. Every linked device receives the identity seed;
+  per-device subkeys that would contain a leak are planned, see the
+  [Roadmap](../roadmap.md) for
   authority isolation. The remedy after a leak is the proposed move to
   a pre-committed next key (claim 16). Until a contact has the move, a
   copy of the seed acts as the owner, can announce a device of its own,
@@ -402,9 +401,15 @@ choose which device identity joins. The QR expires after five minutes.
   and the attack lemmas `qr_leak_exposes_seed` and
   `qr_leak_lets_attacker_choose_joiner_identity`; Quint
   `device_link_machines.qnt`, invariants
-  `joiner_seed_implies_registered` and
-  `no_device_registered_for_a_failed_joiner`, both under a reliable
-  relay
+  `joiner_seed_implies_registered`,
+  `no_device_registered_for_a_failed_joiner`,
+  `adopted_joiner_never_revoked_by_own_refusal` and
+  `crash_converges_to_same_list`, both under a reliable relay and under
+  a lossy relay with cancellations and crashes on either side. A device
+  whose joiner gave up can stay pending on the device that showed the
+  link QR, and contacts do not receive a pending device, but it never
+  becomes active; a control without the expiry check and the signed
+  acknowledgement must make such a device active
 
 ## What a recovery cannot be used for
 
