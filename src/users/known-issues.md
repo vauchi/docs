@@ -29,6 +29,31 @@ after updating to see if it's gone.
   Exchange face to face and check the name shown before you keep the
   contact. The [threat model](../developers/threat-model.md) explains
   why.
+- <a id="bluetooth-scanner-not-pinned"></a>**The phone that shows the
+  code does not check who connects over Bluetooth** — In the exchange
+  where one phone shows a code, the other scans it and the cards then
+  travel over Bluetooth, only the scanning phone checks the other side:
+  it connects only to the phone whose code it scanned. The phone showing
+  the code accepts the first phone that has read its code, and does not
+  check that this phone holds the identity it presents. A device that
+  saw your code, over the other person's shoulder for example, could
+  reach your phone first and be saved in your contacts under someone
+  else's identity, with whatever name it sends. Contacts made this way
+  stay at the standard trust level. Check that the new contact is the
+  person in front of you; if it is not, delete it and exchange again. If
+  this matters to you, be the one who scans.
+- <a id="confirmation-without-identity-signature"></a>**The confirmation
+  that the other phone saved your card is weaker on some exchanges** —
+  After an exchange, Vauchi waits for the other phone to confirm that it
+  saved your card, and shows you whether it has. Some confirmations are
+  protected only by the secret key of that one exchange: those sent over
+  Bluetooth, and those that come back through the relay right after a QR
+  exchange. They are not also signed with the other person's own key. A
+  confirmation that arrives later, with normal syncing, is. Someone who
+  broke the encryption of that one exchange could make your phone show it
+  as confirmed when the other phone never saved your card. A forged
+  confirmation changes only that status. If it matters, ask the person to
+  check that you are in their contacts.
 
 ## Sync
 
@@ -92,6 +117,29 @@ after updating to see if it's gone.
   held by different parties. The
   [security claims](../developers/security-claims.md) mark this as
   partial.
+- <a id="identity-addressed-requests"></a>**Some requests to the relay
+  name your identity** — Your updates go to addresses that change every
+  day and mean nothing on their own. A few requests do not: the one that
+  erases your data from the relay when you delete your identity, and the
+  ones that recovery through guardians uses, are addressed by your
+  identity key (the long-term key that identifies you) or by a fixed code
+  made from it. So the relay can tell that these requests come from the
+  same identity, however far apart they are sent. Two more things are not
+  settled for the daily addresses: that the relay cannot link one day's
+  addresses to the next day's is shown in a mathematical model but has
+  not been tested against a running relay, and for requests your phone
+  sends straight away, the relay sees when they were sent. There is no
+  setting that changes this today; a design that hides more from the
+  relay is [planned](../roadmap.md#mailbox-cohorts-design-under-review).
+- <a id="padding-unmeasured"></a>**Hiding the size of your updates has
+  not been tested against an attacker** — Before an update leaves your
+  phone, Vauchi pads it to one of a few fixed sizes (256 bytes, 512 bytes,
+  1 KB or 4 KB; larger updates to the next multiple of 256 bytes), so the
+  relay sees which size it fell into, not its exact length. Whether that
+  stops someone who studies the sizes and times of your traffic from
+  guessing what kind of update you sent has not been measured. An update
+  much larger than usual still looks larger. There is no setting that
+  changes this.
 
 ---
 
