@@ -103,6 +103,25 @@ after updating to see if it's gone.
   need help, and unlocking with the duress PIN alerts no one either. If
   you are in danger, reach people another way. An emergency broadcast
   that alerts contacts you choose is planned.
+- <a id="guardian-recovery"></a>**There is no recovery through contacts in
+  this version** — Vauchi cannot yet split a recovery backup across contacts
+  you trust. If you lose your phone without an encrypted backup file and its
+  password, you cannot get your contacts back. You have to start over and
+  exchange again in person. Save an encrypted backup file from Settings and
+  keep its password safe. Recovery through trusted contacts is planned.
+- <a id="own-device-forward-secrecy"></a>**Old sync traffic between your own
+  devices can be opened if your key leaks later** — When you link a second
+  phone, updates between your own devices use keys made from your main
+  identity key. Those keys do not rotate away yet. Someone who records that
+  encrypted traffic now and later steals an unlocked device or your backup
+  password could open those old updates. Updates to your contacts already
+  rotate keys; rotating keys between your own devices is planned.
+- <a id="identity-key-rotation"></a>**You cannot move your contacts to a new
+  identity key yet** — If someone copies an unlocked device or steals your
+  backup and its password, you cannot yet move your contacts to a replacement
+  key and shut the old one out. Tell your contacts outside Vauchi to ignore
+  the old profile. Then start a fresh profile on a clean device and exchange
+  again in person. Moving an identity to a pre-agreed next key is planned.
 - <a id="post-quantum"></a>**Encryption is not yet quantum-resistant**
   — Today your phone and a contact's phone agree on their secret key
   with an older method that a large enough quantum computer could
