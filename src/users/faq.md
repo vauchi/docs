@@ -22,15 +22,19 @@ Yes — in every state it can be in:
 - **In backups:** protected by Argon2id (a deliberately slow,
   memory-hungry key stretch) plus XChaCha20-Poly1305.
 
-The short version: the only place your data is ever readable is on the
-screens of the people you chose to share it with.
+The short version: we never see your card in readable form — only your
+devices and the contacts you chose to share it with can decrypt it
+(though once a contact sees a detail, they can remember, copy, or
+screenshot it). Vauchi is currently in active pre-release development.
 
 ### Can the relay server read my contacts?
 
-No. The relay only ever handles sealed, encrypted blobs. It cannot
-decrypt content, cannot see your contact list, cannot read a single
-field, and addresses your mailboxes by rotating tokens, not by your identity. It is, by design, a
-courier that has never once been given a key.
+No. The relay handles sealed, encrypted envelopes and cannot decrypt
+content, see your contact list, or read card fields. Updates are routed
+via mailbox cohorts (not a readable contact graph). Note that some
+specific operations (recovery proofs, guardian sets, legacy purge
+requests) do carry your cryptographic identity key, and the relay still
+sees encrypted traffic timing and padded sizes.
 
 ### What does the relay actually store?
 
@@ -283,8 +287,8 @@ Yes — this is the whole point, not a side feature:
 - **Family:** everything
 - **People you just met:** the basics, until they earn more
 
-One card, many faces — the same way you already behave in real life,
-just finally possible in software.
+One card, per-contact visibility enforced on your own phone — with no
+server storing your profile or who sees what.
 
 ---
 

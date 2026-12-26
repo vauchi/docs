@@ -51,13 +51,15 @@ contact card updates between devices. The relay:
 - Stores encrypted envelopes temporarily (deleted after
   delivery or 120 days)
 - Cannot decrypt any content
-- If you use social recovery, holds an encrypted list of
-  your trusted contacts (up to 365 days) and recovery
-  proofs (up to 9 days)
-- Logs connection metadata (cryptographic identity hash,
-  connection timestamps) for rate limiting — IP addresses
-  are not stored or logged, and connection metadata is
-  retained for 24 hours
+- If social recovery is enabled in a future release,
+  holds an encrypted list of your trusted contacts
+  (up to 365 days) and recovery proofs (up to 9 days);
+  social recovery is not active in the current alpha
+- Holds in-memory rate-limiting state (discarded after
+  30 minutes idle; client IPs are never written to disk
+  or logged, though the OHTTP hop holds IPs in memory
+  for 30 minutes and Vauchi operates both hops in alpha
+  — see [Privacy Policy](privacy-policy.md))
 - May be rate-limited to prevent abuse
 
 We provide the relay service on a best-effort basis and

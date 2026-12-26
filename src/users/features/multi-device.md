@@ -74,8 +74,8 @@ Need an 11th? Revoke one first.
 
 | Platform | Link (generate) | Join (scan/paste) | Manage devices |
 |----------|-----------------|-------------------|----------------|
-| iOS | Planned | Planned | Planned |
-| Android | Planned | Planned | Planned |
+| iOS | Yes | Yes | Yes |
+| Android | Yes | Yes | Yes |
 | Desktop | Yes | Yes (paste) | Yes |
 | TUI | Yes | Planned | Yes |
 | CLI | Yes | Yes | Yes |

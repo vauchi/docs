@@ -16,7 +16,7 @@ Concise reference for all cryptographic operations in Vauchi.
 | **Forward Secrecy** | Double Ratchet | `hkdf` + `hmac` | Chain limit 2000 |
 | **Key Derivation** | HKDF-SHA256 | `hkdf` | RFC 5869 |
 | **Password KDF** | Argon2id | `argon2` | m=64MB, t=3, p=4 |
-| **CSPRNG** | OsRng | `rand` | OS entropy |
+| **CSPRNG** | OsRng | `rand_core` | OS entropy |
 | **TLS** | TLS 1.2/1.3 | `rustls` (`aws-lc-rs`) | Relay transport + SPKI pinning |
 | **IP Privacy** | OHTTP (RFC 9458) | `ohttp` (`rust-hpke`) | Unlinks client IP from request |
 
@@ -409,10 +409,10 @@ Header (44 bytes) bound as AEAD associated data (tag `0x03`).
 
 ## Backup Format
 
-### v8 — Full Backup (Current)
+### v9 — Full Backup (Current; also imports v8)
 
 ```text
-header  = [0x08] || file_id(16) || salt_0(16) || salt_1(16)
+header  = [0x09] || file_id(16) || salt_0(16) || salt_1(16)
 file    = header || P_0 || P_1        (P_0 and P_1 the same size)
 P_i     = XChaCha20-Poly1305(K_i, frame_i; AD = header)
 K_i     = HKDF-expand(HKDF-extract(none, Argon2id(password_i, salt_i)),
@@ -456,9 +456,9 @@ z_i     = zlib(JSON snapshot)
   Keys and Cards D4 in the protocol specification.
   Source: `core/vauchi-core/src/backup/snapshot/`
 
-v8 is the only version the importer opens. A file of any
-other version, v7, v6 and v3 among them, is refused
-before the password hash.
+v9 is the current export format, and the importer opens
+both v9 and v8. A file of any older version, v7, v6 and v3
+among them, is refused before the password hash.
 
 ### v7 — Full Backup (refused)
 

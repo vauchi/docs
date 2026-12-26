@@ -29,14 +29,10 @@ concern?"*
 
 Human recognition is the security anchor, not passwords or platforms.
 
-- QR exchange with physical proximity verification
-  for full trust; no remote discovery
+- In-person exchange (QR / BLE / NFC / USB) assumes nothing about any network channel and establishes full trust; no remote discovery or directory
+- Remote Link exchange is offered as a weaker, explicitly labeled `Remote` tier using a single-use out-of-band SPAKE2 secret — it inherits the properties of the channel carrying that secret and cannot be used for recovery guardians without in-person verification
 - No accounts or registration (device IS the identity)
-- Social vouching for recovery (people you've actually met)
-- No trust-on-first-use for contact
-  verification — you verify contacts in person.
-  Relay server identity is pinned during contact
-  exchange. No platform-mediated relationships
+- Social vouching for recovery (planned post-alpha; people you've verified in person)
 
 ### 3. Quality comes from rigorous methodology
 
@@ -75,9 +71,9 @@ Simplicity and beauty go hand in hand — and beauty is personal.
 | Principle | Statement |
 |---|---|
 | **User Ownership** | Data stored locally, encrypted, user-controlled |
-| **Oblivious Relay** | Relay sees only encrypted blobs, not content |
+| **Oblivious Relay** | Relay sees encrypted blobs, timing, and padded sizes — never card content (single-operator OHTTP in alpha is a known limitation) |
 | **No Harvesting** | No analytics, telemetry, or tracking |
-| **No Sharing** | Data never shared with third parties |
+| **No Central Store** | No readable contact cards or central directory held on servers to share or sell |
 | **Selective Visibility** | Per-field, per-contact visibility control |
 
 ### Security Principles
@@ -86,7 +82,7 @@ Simplicity and beauty go hand in hand — and beauty is personal.
 |---|---|
 | **Proximity Full Trust** | QR + BLE/ultrasonic; remote restricted. A Bluetooth handshake reaches it only once the displayer pins the scanner; today it gives Standard trust |
 | **No Custom Crypto** | Established, widely used libraries; audited where an audit exists; no cryptography of our own design. |
-| **Forward Secrecy** | Double Ratchet; past messages safe if keys leak |
+| **Forward Secrecy** | Double Ratchet for contact updates; own-device sync uses seal-once cohort notices |
 | **Memory Safety** | Rust enforced; no unsafe in crypto paths |
 | **Defense in Depth** | Multiple layers: encryption, signing, verification |
 

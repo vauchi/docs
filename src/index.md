@@ -15,22 +15,22 @@ should have to sit in the middle to make that work.
 
 ## What is Vauchi?
 
-Vauchi is a living contact card you exchange face to
-face, in a single moment — a kind of digital handshake.
-From then on, whenever your details change, everyone
-who holds your card sees the update automatically. No
-feeds, no accounts, no company sitting in the middle
-of your relationships.
+Vauchi is an end-to-end encrypted contact card. Meet in person for the
+strongest bond; verify people you already know remotely through a
+single-use secret you share over any channel you trust (labeled `Remote`
+on the card). From then on, when your details change, the Vauchi contacts
+you chose receive the update on their next sync — through an untrusted
+relay server that cannot read your card and holds no account or contact
+list (it does see encrypted traffic, timing, and padded sizes, and during
+alpha Vauchi operates both the OHTTP hop and the relay).
 
-The relationship is yours and theirs. No one else is
-in the room.
+Vauchi is in active development and not yet publicly released.
 
-- **Meet once, stay in touch** — exchange in person;
-  it stays current whenever either of you is online
-- **No sign-up, no phone number** — your device is
-  your identity
-- **Yours alone** — end-to-end encrypted, so only you
-  and your contacts can ever read it
+- **Two-tier trust** — in-person exchange assumes nothing about any
+  channel; remote Link exchange inherits the channel carrying the secret
+- **No sign-up, no phone number** — your device is your identity
+- **End-to-end encrypted** — no readable copy on any server (once a
+  contact sees a detail, they can still remember or copy it)
 - **Open source** — verify every claim yourself
 
 We are also clear about the other half:

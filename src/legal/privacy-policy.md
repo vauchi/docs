@@ -94,19 +94,35 @@ that protection does not apply to waitlist email.
   card updates (deleted after delivery or 120 days)
 - Connection metadata (cryptographic identity hash,
   connection timestamps) for rate limiting — IP
-  addresses are NOT stored or logged
-- If you set up social recovery: an encrypted list of
-  the contacts you trust for recovery (kept up to 365
-  days), and, after a recovery, the signed proof your
-  contacts check (kept up to 9 days). The relay
-  cannot read who is on the list.
+  addresses are NOT stored on disk or logged (the
+  OHTTP hop holds client IPs in memory for up to 30
+  minutes idle for rate limiting; during alpha Vauchi
+  operates both hops)
+- For mailbox cohorts: a fixed 32-byte `device_id`
+  enrollment row (`cohort_devices`) and fixed-size
+  encrypted cohort records retained up to 120 days
+- Background content updates: by default, the app
+  periodically checks `cdn.vauchi.app` through the
+  OHTTP relay for signed locale, theme, and social
+  network definition updates (configurable in Settings;
+  disclosed during onboarding)
+- If social recovery is enabled in a future release:
+  an encrypted list of the contacts you trust for
+  recovery (kept up to 365 days), and, after a
+  recovery, the signed proof your contacts check
+  (kept up to 9 days). Social recovery is not yet
+  active in the current alpha.
 - No envelope content is ever readable by the server
 
 ### What We Don't Collect
 
 - We do not collect analytics or telemetry
 - We do not track your location
-- We do not access your device contacts, photos, or other apps
+- We do not read or write your device contacts unless
+  you explicitly opt in (for contact import, or the
+  per-contact address-book write-back toggle, which
+  is off by default and targets a local-only
+  container without silently syncing to iCloud)
 - We do not use advertising identifiers
 - We do not sell or share your data with third parties
 

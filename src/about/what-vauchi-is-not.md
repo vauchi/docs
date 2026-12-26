@@ -59,14 +59,22 @@ gives you.
 Exchanging in person works without internet. *Updates* do not: a change
 to your card travels to your contacts through a relay server.
 
-The relay only ever sees encrypted blobs, addressed by tokens that
-change daily and mean nothing to it, so it cannot read what changed and
-is not handed a list of who knows whom. It does see that something was
-sent, roughly when, and roughly how big it was. Timing is jittered and
-sizes are padded to blunt that, but a patient network observer may
-still be able to infer connections from the pattern — a design
-expectation rather than a measured guarantee, as the
-[threat model](../developers/threat-model.md) says in those words.
+The relay holds sealed, end-to-end encrypted envelopes and cannot read
+what changed. In the current alpha, updates are routed through mailbox
+cohorts (with fixed-size records) behind an Oblivious HTTP hop. However,
+**Vauchi currently operates both the OHTTP hop and the application relay**
+on separate hosts — a known pre-release limitation until an independent
+outer-relay operator is onboarded. The relay still sees that encrypted
+traffic arrived, when, and its padded size (relay-side delivery jitter
+is not active today), so a patient network observer — or the operator
+controlling both hops — may still infer connections from online patterns,
+as the [threat model](../developers/threat-model.md) states plainly.
+
+**Remote exchange inherits its channel:** meeting in person assumes
+nothing about any network channel. Vauchi also offers a remote Link
+exchange using a single-use secret shared over another channel; that
+contact is explicitly marked `Remote` and inherits the security
+properties of whichever channel carried the secret.
 
 You can run your own relay if you would rather not take our word for
 any of it. For now, the people you exchange with must use the same

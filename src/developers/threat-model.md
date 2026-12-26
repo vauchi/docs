@@ -567,15 +567,16 @@ protection its threat model asks for without the
 usability and censorship-resistance penalties, and
 Tor remains available as the optional proxy.
 
-**Not hidden today**: none of the mitigations above
-hides who writes to whom from the application
-relay. Mailbox cohorts would, among the members of
-a cohort, at the cost of bandwidth and delay, and
-without hiding when an app is online. The design
-is under review and not in the app; see the
-[Roadmap](../roadmap.md#mailbox-cohorts-design-under-review).
+**Mailbox cohorts (active in Core, default-on in alpha builds)**:
+`notice-core` is enabled by default in `vauchi-app` and `vauchi-platform`,
+and `Vauchi::sync()` routes card and own-device updates exclusively
+through mailbox cohorts (`sync_cohort()`). Among members of a cohort,
+writes use fixed-size records so passive observation of a single relay
+cannot reconstruct who writes to whom — at the cost of bandwidth and
+delay, and without hiding when an app is online or which fixed
+`device_id` is enrolled in `cohort_devices`.
 
-### Planned: mailbox cohorts (not in the app)
+### Mailbox cohorts (active in Core; single-operator limit in alpha)
 
 **The goal**: Vauchi's relays cannot reconstruct
 who is in touch with whom, against the application
@@ -585,13 +586,15 @@ cohorts are designed against both, for the writes
 of an update.
 
 **Its limit in the alpha**: Through the alpha one
-organisation runs both relays. By watching alone
-it cannot tell who writes to whom in a cohort; it
-can tie each device to its address and its open
-minutes, rank people who are online together, and
-nothing yet stops it holding back records to learn
-more. A separate operator for the OHTTP relay
-comes before release.
+organisation runs both relays (a known pre-release
+limitation; independent outer-relay operator
+outreach is scheduled post-alpha). By watching
+alone it cannot tell who writes to whom in a
+cohort; it can tie each device to its address and
+its open minutes, rank people who are online
+together, and nothing yet stops it holding back
+records to learn more. A separate operator for the
+OHTTP relay comes before full release.
 
 **What it would hide**: who writes to whom among
 the members of a cohort. Every member downloads the

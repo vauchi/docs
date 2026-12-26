@@ -444,13 +444,15 @@ Restoring from guardians needs the threshold of guardians' shares. A
 member of the same recovery group can stand in for an absent guardian.
 Each side rekeys only with the real counterpart.
 
-- Status: **Partial**. The guardian backup ships: it is sent when a
-  guardian is designated, refreshed, and handed back. Under the
-  proposed design of claim 16 the shares also rebuild the pre-committed
-  next key, and a recovery ends in a move, not in the same identity.
-  The third sentence concerns the rekey, which is modelled for a single
-  recovery; Core's rekey accepts nothing until the commitment check of
-  claim 16 exists. A contact restored and waiting takes the key of an
+- Status: **Partial (disabled in alpha)**. The Shamir split, sealing,
+  response and restore primitives are implemented and tested in Core,
+  but `guardian_backups_are_delivered()` is hardcoded `false` in the
+  current alpha, guardian designation is hidden in the UI, and Core's
+  inbound rekey authorization accepts nothing yet (see
+  [Known Issues](../users/known-issues.md#no-social-recovery)). Under
+  the proposed design of claim 16 the shares also rebuild the
+  pre-committed next key, and a recovery ends in a move, not in the
+  same identity. A contact restored and waiting takes the key of an
   in-person exchange; through the multi-stage modes only once the
   peer's identity signature verified and the peer said it saved
   (claim 18).

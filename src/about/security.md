@@ -33,29 +33,24 @@ All communication is encrypted so only you and your contacts can read it:
 | Backups | XChaCha20-Poly1305 with Argon2id KDF |
 | Local storage | XChaCha20-Poly1305 |
 
-The relay server only sees encrypted blobs. It cannot:
+The relay server holds encrypted envelopes and routing metadata, never plaintext cards. It cannot:
 
 - Read your contacts
 - See your card fields
-- Decrypt any messages
-- Link your identity to your data
+- Decrypt your contact-card updates
 
-### In-Person Verification
+It *can* see encrypted traffic timing, padded sizes, and — for recovery proofs, guardian sets, and legacy purge requests — your cryptographic identity key (see [Privacy Policy](../legal/privacy-policy.md)).
 
-Contact exchange is built for physical presence (a remote Link exchange exists and is weaker):
+### Two-Tier Exchange & Trust Roots
 
-- **QR codes** contain cryptographic identity
-- **Proximity verification** via ultrasonic audio where the device has a microphone and a speaker; manual confirmation elsewhere
-- **No trust-on-first-use for contact
-  verification** — you verify contacts in person.
-  Relay server identity is pinned during contact
-  exchange.
+Vauchi supports two distinct exchange tiers, recorded on every contact card so trust never silently downgrades:
 
-This prevents spam, impersonation, and man-in-the-middle attacks.
+- **In-person exchange (strongest bond — QR / Bluetooth / NFC / USB):** Assumes nothing about any network channel. Physical presence anchors identity verification; ultrasonic audio assists where available, with manual confirmation elsewhere.
+- **Remote Link exchange (weaker tier — marked `Remote`):** Verifies people you already know remotely through a single-use 6-digit SPAKE2 secret shared over another channel. **Out-of-band exchange inherits the security properties of the channel carrying that secret.** A `Remote` contact cannot be designated as a recovery guardian unless upgraded by comparing fingerprints in person.
 
 ### Modern Cryptography
 
-Vauchi uses battle-tested cryptographic libraries:
+Vauchi uses established cryptographic libraries (note: Vauchi's own code and its forked `spake2` crate have not yet had an independent external audit):
 
 | Purpose | Algorithm | Library |
 |---------|-----------|---------|
@@ -84,22 +79,24 @@ Each message uses a unique key derived via Double Ratchet:
 |--------|------------|
 | **Server compromise** | E2E encryption; server can't read data |
 | **Network surveillance** | TLS 1.3 + OHTTP (IP privacy) + E2E; three layers. Vauchi runs both OHTTP hops on separate hosts, so IP privacy holds against either host alone, not against Vauchi as operator |
-| **Man-in-the-middle** | In-person verification of identity |
-| **Spam/harvesting** | Proximity required; no remote adding |
+| **Man-in-the-middle** | In-person verification for full trust; remote Link exchange inherits the out-of-band secret's channel and is marked `Remote` |
+| **Spam/harvesting** | No public directory or search; exchange requires either physical proximity or a shared link + single-use SPAKE2 code |
 | **Device theft** | OS-level key storage, optional biometrics |
-| **Lost device** | Social recovery + encrypted backups |
-| **Traffic analysis** | Padding to standardized bucket sizes |
+| **Lost device** | Encrypted local backups + linked devices (trusted-people social recovery is not yet active in alpha) |
+| **Traffic analysis** | Standardized padding buckets + mailbox cohorts (patient timing/online-pattern correlation remains a limit; Vauchi runs both OHTTP hops in alpha) |
 | **Replay attacks** | One-time tokens, per-message nonces |
 
 ### Metadata Visibility
 
-The relay operator can observe communication
-patterns: which identities communicate, when
-messages are sent and received, and message
-frequency. The relay cannot read message content.
-Delivery jitter reduces timing correlation between
-senders and recipients. Running your own relay
-server keeps the record of who talks to whom away from
+The relay operator can observe encrypted traffic
+timing, padded sizes, and device online windows
+(and, during alpha, Vauchi runs both the OHTTP hop
+and the application relay on separate hosts — a
+known pre-release limitation until an independent
+outer-relay operator is onboarded). The relay cannot
+read card content. Relay-side delivery jitter is not
+currently active in production request paths. Running
+your own relay server keeps this metadata away from
 us, as long as the people you exchange with use the same
 relay: Vauchi cannot yet pass updates between relays
 ([known issue](../users/known-issues.md#own-relay)).
@@ -127,20 +124,13 @@ relay: Vauchi cannot yet pass updates between relays
 
 ### For Recovery
 
-Set up social recovery to protect against total device loss:
-
-1. **Choose diverse guardians** — Spread across
-   different social circles (e.g., one family
-   member, one friend, one colleague)
-2. **Don't rely on one group** — If all guardians
-   are family, a single household event could make
-   recovery impossible
-3. **Use at least 3 guardian groups** — Recovery needs one guardian from
-   each group
-4. **Update guardians when relationships change** —
-   Remove guardians you've lost touch with and
-   add new ones
-5. **Review periodically** — Check your guardian list once a year
+In the current alpha, protect against device loss with
+an **encrypted backup** and/or a **linked second device**.
+Trusted-people (social) recovery is not yet active in
+this release ([known issue](../users/known-issues.md#no-social-recovery)).
+Once enabled in a future release, choose diverse in-person
+verified guardians across at least 3 independent social
+circles so no single event breaks your quorum.
 
 ### For Backups
 

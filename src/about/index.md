@@ -10,20 +10,19 @@ Privacy-focused updatable contact cards via in-person exchange.
 
 ## What We're Building
 
-Vauchi is a living contact card you exchange face to
-face — a small, deliberate moment, like a handshake. After
-that, when your details change, everyone who holds
-your card sees the update automatically. No reminders
-to send, no "I got a new number" group text.
+Vauchi is an end-to-end encrypted contact card (currently in active
+pre-release development). Meet in person for the strongest bond; verify
+people you already know remotely through a single-use secret you share
+over any channel you trust (explicitly labeled `Remote`). When your
+details change, the Vauchi contacts you allowed receive the update on
+their next sync through an untrusted relay that cannot read your card
+and holds no account or directory (everyone not on Vauchi still needs
+to be told directly).
 
-The relationship is yours and the person's you met.
-No one else is in the room.
-
-Unlike traditional contact apps:
-
-- **Meet once, stay in touch** — exchange in person; it keeps itself current
+- **Two-tier exchange** — in-person exchange assumes nothing about any
+  channel; remote Link exchange inherits the channel carrying the secret
 - **No sign-up, no phone number** — your device is your identity
-- **Yours alone** — end-to-end encrypted, so only you and your contacts can read it
+- **End-to-end encrypted** — no readable card copy on any server
 - **Open source** — verify every claim yourself
 
 ## Why We Built It
@@ -35,10 +34,9 @@ a platform — a social network, a messaging app — be
 the keeper of who you know. That works, but the price
 is handing your relationships to a company.
 
-We think the moment you meet someone is worth
-protecting. So Vauchi keeps your details current for
-the people you've actually met, and keeps everyone
-else — including us — out of it.
+Vauchi keeps your details current for the Vauchi
+contacts you chose, without handing your contact list
+or readable cards to a central account provider.
 
 ## What We Believe
 
@@ -54,10 +52,13 @@ be allowed to change too.
 
 **A relationship belongs to the two people in it.**
 Staying reachable should not require a company to
-hold the list of who you know. Vauchi is built so
-that no operator — including us — can read your card, and the relay is never handed a list of who knows whom. Not because we promise
-restraint, but because the design does not give us
-the option.
+hold your contact list. Vauchi is built so that no
+operator — including us — can read your card. An
+untrusted relay still sits in the middle to hold
+encrypted updates while phones are offline (and in
+alpha Vauchi operates both the OHTTP hop and the
+relay — a known limitation tracked for independent
+operators before full release).
 
 **A claim you cannot check is not a claim.** Every
 security property here is written down in the
