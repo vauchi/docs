@@ -52,13 +52,16 @@ be allowed to change too.
 
 **A relationship belongs to the two people in it.**
 Staying reachable should not require a company to
-hold your contact list. Vauchi is built so that no
-operator — including us — can read your card. An
-untrusted relay still sits in the middle to hold
-encrypted updates while phones are offline (and in
-alpha Vauchi operates both the OHTTP hop and the
-relay — a known limitation tracked for independent
-operators before full release).
+hold your contact list. The usual alternative —
+trusting friendlier operators on nicer servers — is
+a philosophy we respect and deliberately step past:
+Vauchi is built so you do not have to trust an
+operator with your card or your contact graph in the
+first place. An untrusted relay still sits in the
+middle to hold encrypted updates while phones are
+offline (and in alpha Vauchi operates both the OHTTP
+hop and the relay — a known limitation tracked for
+independent operators before full release).
 
 **A claim you cannot check is not a claim.** Every
 security property here is written down in the

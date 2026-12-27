@@ -78,10 +78,11 @@ You have several ways back in, in rough order of painlessness:
 1. **Another linked device** — if you have one, you've already lost
    nothing. Carry on.
 2. **A backup** — restore from your encrypted backup file.
-3. **Social recovery** — your guardians, met in person, hand back the
-   pieces of your backup.
+3. **Social recovery (planned, not in alpha yet)** — in a future
+   release, guardians you met in person will hand back the pieces of
+   your backup.
 4. **Start fresh** — mint a new identity and re-exchange. Always
-   available, never necessary if you planned ahead.
+   available if you do not have a linked device or backup.
 
 The lesson hidden in that list: the five minutes you spend making a
 backup *today* is what turns a lost phone from a tragedy into an errand.
