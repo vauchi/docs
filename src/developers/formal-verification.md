@@ -181,14 +181,14 @@ extended set below.
 ### `link_exchange.spthy` — the link exchange
 
 The sender shares a link carrying an ephemeral key and a nonce, and gives
-the person it is for a short code another way; whoever opens it runs SPAKE2
+the person it is for a short code another way; whoever opens it runs CPace
 over that code in the relay's two-slot handshake gate, and both sides derive
 the escrow keys and swap cards. The attacker owns the network and the channel
 that carried the link.
 
 - `contact_only_after_approval` is **verified** on the protocol as shipped,
   except for the one online guess per link the design accepts, which the
-  model states as its own rule. The model assumes SPAKE2's messages offer no
+  model states as its own rule. The model assumes CPace's messages offer no
   offline test; it does not prove that.
 - CI keeps three variants that must be **falsified**, so the lemma is shown
   to be able to fail: `-DFIRST_OPENER` (no code: the first opener, here the
@@ -311,7 +311,7 @@ hand on a merge request that touches the models.
   by the primitives' own analyses, not by a Vauchi model.
 - The relay's HTTP API and the Oblivious HTTP path are covered by the
   end-to-end certification lanes, not by a symbolic model.
-- The link-exchange model assumes that SPAKE2's messages offer no
+- The link-exchange model assumes that CPace's messages offer no
   offline test of the code; it does not prove it.
 - The escrow encryption and the cards exchanged over a link are out
   of the link-exchange model's scope; it decides who ends up as whose

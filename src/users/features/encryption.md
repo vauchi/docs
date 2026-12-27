@@ -95,12 +95,11 @@ It treats every message key as disposable, so stealing one is worth little; a st
 | Password KDF | Argon2id | Protects backups |
 
 Nothing here is home-rolled. It's built on widely used open
-libraries. Two independent reviews covered earlier versions of some of
-them: the curve library behind signing and key agreement, and the
-encryption library. The SPAKE2 library that checks the six-digit code
-when you exchange cards by link has had no review, and an in-person
-exchange does not use it. Vauchi's own code is another matter: no
-external cryptographic audit has been performed yet. The
+libraries. Independent reviews covered earlier versions of the curve
+library behind signing and key agreement, the encryption library, and
+the CPace PAKE library that checks the six-digit code when you exchange
+cards by link (an in-person exchange does not use it). Vauchi's own code
+is another matter: no external cryptographic audit has been performed yet. The
 [library table](../../developers/crypto.md#libraries-and-audits) lists
 each library, the version Vauchi uses and its audit, if any. In
 cryptography, *boring and reviewed* beats *clever and new* every single

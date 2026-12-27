@@ -46,11 +46,11 @@ It *can* see encrypted traffic timing, padded sizes, and — for recovery proofs
 Vauchi supports two distinct exchange tiers, recorded on every contact card so trust never silently downgrades:
 
 - **In-person exchange (strongest bond — QR / Bluetooth / NFC / USB):** Assumes nothing about any network channel. Physical presence anchors identity verification; ultrasonic audio assists where available, with manual confirmation elsewhere.
-- **Remote Link exchange (weaker tier — marked `Remote`):** Verifies people you already know remotely through a single-use 6-digit SPAKE2 secret shared over another channel. **Out-of-band exchange inherits the security properties of the channel carrying that secret.** A `Remote` contact cannot be designated as a recovery guardian unless upgraded by comparing fingerprints in person.
+- **Remote Link exchange (weaker tier — marked `Remote`):** Verifies people you already know remotely through a single-use 6-digit CPace secret shared over another channel. **Out-of-band exchange inherits the security properties of the channel carrying that secret.** A `Remote` contact cannot be designated as a recovery guardian unless upgraded by comparing fingerprints in person.
 
 ### Modern Cryptography
 
-Vauchi uses established cryptographic libraries (note: Vauchi's own code and its forked `spake2` crate have not yet had an independent external audit):
+Vauchi uses established cryptographic libraries (note: Vauchi's own code has not yet had an independent external audit):
 
 | Purpose | Algorithm | Library |
 |---------|-----------|---------|
@@ -80,7 +80,7 @@ Each message uses a unique key derived via Double Ratchet:
 | **Server compromise** | E2E encryption; server can't read data |
 | **Network surveillance** | TLS 1.3 + OHTTP (IP privacy) + E2E; three layers. Vauchi runs both OHTTP hops on separate hosts, so IP privacy holds against either host alone, not against Vauchi as operator |
 | **Man-in-the-middle** | In-person verification for full trust; remote Link exchange inherits the out-of-band secret's channel and is marked `Remote` |
-| **Spam/harvesting** | No public directory or search; exchange requires either physical proximity or a shared link + single-use SPAKE2 code |
+| **Spam/harvesting** | No public directory or search; exchange requires either physical proximity or a shared link + single-use CPace code |
 | **Device theft** | OS-level key storage, optional biometrics |
 | **Lost device** | Encrypted local backups + linked devices (trusted-people social recovery is not yet active in alpha) |
 | **Traffic analysis** | Standardized padding buckets + mailbox cohorts (patient timing/online-pattern correlation remains a limit; Vauchi runs both OHTTP hops in alpha) |

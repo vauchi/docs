@@ -229,8 +229,7 @@ result is a live contact with a shared key, marked `Remote`.
 - Status: **Partial**. Whoever holds the link and not the code gets one
   guess per link, one in a million, and cannot test guesses offline. That
   holds only if the code travels another way than the link, which the app
-  can only ask for, and the SPAKE2 library has not been independently
-  audited. So send the code over a different channel from the link, and
+  can only ask for. So send the code over a different channel from the link, and
   compare key fingerprints afterwards, which
   raises the contact to the Verified level. The protocol itself is
   in [Link Exchange](crypto.md#link-exchange-asynchronous-via-relay-escrow).
@@ -249,7 +248,7 @@ result is a live contact with a shared key, marked `Remote`.
   was used (`a_second_person_opening_a_used_link_is_told_it_was_used`
   in `link_exchange_api_tests.rs`); Tamarin `link_exchange.spthy`,
   lemma `contact_only_after_approval`, verified on the protocol as
-  shipped with the one winning guess excepted, assuming SPAKE2's
+  shipped with the one winning guess excepted, assuming CPace's
   messages offer no offline test, and falsified with `-DFIRST_OPENER`,
   `-DPIN_CONFIRMED` and `-DCODE_IN_LINK`
 

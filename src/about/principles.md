@@ -30,7 +30,7 @@ concern?"*
 Human recognition is the security anchor, not passwords or platforms.
 
 - In-person exchange (QR / BLE / NFC / USB) assumes nothing about any network channel and establishes full trust; no remote discovery or directory
-- Remote Link exchange is offered as a weaker, explicitly labeled `Remote` tier using a single-use out-of-band SPAKE2 secret — it inherits the properties of the channel carrying that secret and cannot be used for recovery guardians without in-person verification
+- Remote Link exchange is offered as a weaker, explicitly labeled `Remote` tier using a single-use out-of-band CPace secret — it inherits the properties of the channel carrying that secret and cannot be used for recovery guardians without in-person verification
 - No accounts or registration (device IS the identity)
 - Social vouching for recovery (planned post-alpha; people you've verified in person)
 

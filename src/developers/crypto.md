@@ -45,11 +45,11 @@ cryptographic audit has been performed yet.
 | `hkdf` | HKDF-SHA256 key derivation | 0.12 | None published | — |
 | `hmac` | HMAC-SHA256, with `hkdf` in the Double Ratchet | 0.12 | None published | — |
 | `sha2` | SHA-256 and SHA-512 hashes | 0.10 | None published | — |
-| `spake2` | The six-digit code check of the [Link Exchange](#link-exchange-asynchronous-via-relay-escrow), from Vauchi's fork of RustCrypto's crate | =0.5.0-pre.0 (fork tag `v0.5.0-pre.0+vauchi.1`) | None: its README says it has never had an independent audit, and neither has the fork | [Fork README][spake2-fork] |
+| `pake-cpace` (`1Password/cpace`) | The six-digit code check of the [Link Exchange](#link-exchange-asynchronous-via-relay-escrow), balanced CPace over Ristretto255 + SHA-512 | =0.1.0 (rev `7e2e42c7`) | Cure53, 2022, commissioned by 1Password: no significant findings | [Cure53 audit report][cpace-audit] |
 
 [quarkslab-dalek]: https://blog.quarkslab.com/security-audit-of-dalek-libraries.html
 [ncc-rustcrypto]: https://www.nccgroup.com/research/public-report-rustcrypto-aesgcm-and-chacha20pluspoly1305-implementation-review/
-[spake2-fork]: https://gitlab.com/vauchi/utils/spake2
+[cpace-audit]: https://github.com/1Password/cpace/blob/main/assets/2022-Cure53-Audit.pdf
 
 ## Key Types
 
@@ -224,16 +224,17 @@ handshake gate   ← SHA-256(nonce || "handshake")
 sender's slot    ← SHA-256(nonce || "initiator_presence")
 ```
 
-The sender deposits its ephemeral public key and a SPAKE2 message in
+The sender deposits its ephemeral public key and a CPace message in
 that slot. Whoever opens the link and types a code makes their own
-ephemeral X25519 key pair, deposits it with their own SPAKE2 message as
+ephemeral X25519 key pair, deposits it with their own CPace message as
 the second slot of the same gate, and reads the sender's. Both sides
-compute the Diffie–Hellman shared secret and finish symmetric SPAKE2
-(`spake2` over Ed25519, with the code as the password and
-`"vauchi-link-pake-v1" || nonce || pk_i` as the identity), which gives a
-key only if both typed the same code. A small-order public key is
-rejected on both sides (non-contributory DH), and so is a side's own
-SPAKE2 message reflected back to it.
+compute the Diffie–Hellman shared secret and finish balanced CPace
+(`1Password/cpace` over Ristretto255 + SHA-512, with the code as the
+password, `nonce[..16]` as the session id, and `(nonce, pk_i)` bound in
+the channel identifier), which gives a key only if both typed the same
+code. A small-order public key is rejected on both sides
+(non-contributory DH), and so is a side's own CPace message reflected
+back to it.
 
 **Escrow keys.** From the shared secret and the PAKE key, each side
 derives the same gate and card key, and one slot each, with
@@ -293,9 +294,10 @@ they are, and it protects nothing if it travels with the link. An attacker
 with only the link gets one guess in a million and cannot test guesses
 offline, but can still use the link up, so the intended person is told it
 was already used and has to ask for a new one. The sender's name is not
-authenticated. `spake2` has not been independently audited; if it were
-broken the exchange would fall back to whoever opens the link first, with
-the card still sealed from the relay. A link contact is `Remote`, below
+authenticated. `1Password/cpace` was audited by Cure53 with no
+significant findings; if CPace were ever broken the exchange would fall
+back to whoever opens the link first, with the card still sealed from
+the relay. A link contact is `Remote`, below
 Standard. The user can raise it to Verified by comparing key fingerprints
 over a channel they already trust; that step is recorded as its own level
 and never set by hand.

@@ -328,10 +328,10 @@ Partly, and sensibly so:
 
 All of it is built on widely used open libraries implementing
 publicly specified algorithms — nothing home-rolled where
-a reviewed standard exists. Independent reviews covered earlier versions of two of
-them, the curve library behind signing and key agreement and the
-encryption library; the SPAKE2 library behind the Link exchange has had
-none. Vauchi's own code is another matter: no external cryptographic
+a reviewed standard exists. Independent reviews covered earlier versions of
+the curve library behind signing and key agreement, the encryption library,
+and the CPace PAKE library behind the Link exchange. Vauchi's own code is
+another matter: no external cryptographic
 audit has been performed yet. The
 [library table](../developers/crypto.md#libraries-and-audits) has the
 details. For the full reference, see the
