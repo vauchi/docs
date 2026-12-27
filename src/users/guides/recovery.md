@@ -6,7 +6,7 @@
 
 Step-by-step guide for restoring access to your Vauchi identity.
 
-Self-custody is a marvellous thing right up until the afternoon you're locked out. Vauchi holds nothing on your behalf — there's no "forgot password" email, because there's no one on the other end who could honour it. So recovery isn't a single button; it's whichever of these you prepared for in advance. Pick the highest row in the table you can satisfy: each one gets you back as **the same identity**, with your contacts where they were.
+Self-custody is a marvellous thing right up until the afternoon you're locked out. Vauchi holds nothing on your behalf — there's no "forgot password" email, because there's no one on the other end who could honour it. In alpha, you get back as **the same identity** through another linked device or an encrypted backup file; without either, you start fresh and re-exchange. Trusted-people (social) recovery is planned and not enabled in alpha yet.
 
 ---
 
@@ -16,7 +16,7 @@ Self-custody is a marvellous thing right up until the afternoon you're locked ou
 |-----------|--------|---------------|
 | Have another linked device | [Device Link](#device-link) | 5 minutes |
 | Have backup file + password | [Backup Restore](#backup-restore) | 5 minutes |
-| Lost everything | [Social Recovery](#social-recovery) — the last resort | Hours to days |
+| Lost everything (no device or backup) | Start fresh and re-exchange ([Social Recovery](#social-recovery) is planned, not in alpha yet) | Varies |
 
 Getting back in is one problem. A phone that was **stolen while unlocked**
 is a second one, whichever way you got back in: see

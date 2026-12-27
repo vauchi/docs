@@ -389,16 +389,14 @@ mechanism. Recovery depends on your situation:
 - **Encrypted backup:** a backup file you made,
   sealed with your password, restores your
   identity and data on a new device.
-- **Social recovery (all devices lost, no
-  backup):** guardians you designated each keep a
-  piece of an encrypted backup of your data. Met in
-  person, a guardian from each of your groups hands
-  their piece back to your new device, which
-  restores your identity from it. The pieces pass
-  directly between the two phones; nothing goes to
-  a server. In the version shipped today, recovery
-  instead creates a new identity, and contacts are
-  not moved to it automatically.
+- **Social recovery (planned, not enabled in
+  alpha):** in a future release, guardians you
+  designate will each hold a piece of an encrypted
+  backup and hand it back directly in person. In
+  alpha, guardian backup delivery is disabled: if
+  you lose every device without an encrypted backup
+  file and its password, you start fresh and
+  re-exchange with your contacts.
 
 ## Children's Privacy
 
@@ -445,4 +443,4 @@ For privacy-related questions or concerns:
 | Can I delete my data? | App: Settings > Privacy > Delete Identity (7-day grace). Waitlist: use the removal link |
 | What's in an app backup? | Your identity, contacts, card, labels — encrypted with your password |
 | Who controls backups? | You control app backups; operator backups can retain waitlist copies |
-| What if I lose my device? | Linked device or social recovery |
+| What if I lose my device? | Linked device or encrypted backup; otherwise start fresh and re-exchange (social recovery is planned) |

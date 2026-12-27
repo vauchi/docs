@@ -17,7 +17,7 @@ The [Cryptography Reference](crypto.md) describes the mechanisms. The
 connects the two: it is the list of things we believe an attacker
 cannot do, in plain words, with the evidence next to each one.
 
-The numbered claims here are the claims S1 to S19 of the
+The numbered claims here are the claims S1 to S20 of the
 [protocol specification](https://gitlab.com/vauchi/spec), whose
 [claims chapter](https://gitlab.com/vauchi/spec/-/blob/main/src/claims.md)
 is the normative list: it names the attacker, the exact statement,
@@ -510,6 +510,19 @@ yes.
   `repeat_exchange_reconnect_tests.rs` (vauchi-core) and
   `multi_stage_reconnect_tests.rs` (vauchi-app)
 
+### 20. A linked device holds no identity seed and cannot act as the identity
+
+A device linked under the planned version 3 link protocol holds no
+identity seed, no identity signing key, and nothing from which one can
+be computed; it refuses every root-only act (linking, revoking, backups,
+identity deletion, moves) and contacts accept from it only what its
+device key may sign under a registry signed by the identity key.
+
+- Status: **Planned** (not built yet; today's version 2 device link
+  copies the full seed as stated in claim 15). See the
+  [protocol specification](https://gitlab.com/vauchi/spec/-/blob/main/src/claims.md#s20-a-linked-device-holds-no-identity-seed-and-cannot-act-as-the-identity)
+  for full requirements.
+
 ## What we do not claim
 
 These are the limits we know about. The
@@ -518,7 +531,9 @@ threat model keeps the full list.
 
 - The relay sees metadata: which mailbox tokens receive how much, and
   when. Sealed sender and padding reduce it; they do not remove it.
-  Mailbox cohorts, which would hide who writes to whom, are on the
+  Single-cohort mailbox cohorts are active in alpha (`vauchi-app` and
+  `vauchi-platform`); multi-cohort routing, timing measurement, and
+  external cryptographic review remain on the
   [Roadmap](../roadmap.md#mailbox-cohorts-design-under-review).
 - A duress PIN is six digits. Someone who images the device and also
   holds the storage master key learns whether a duress PIN exists and

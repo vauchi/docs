@@ -148,8 +148,11 @@ after updating to see if it's gone.
   addresses to the next day's is shown in a mathematical model but has
   not been tested against a running relay, and for requests your phone
   sends straight away, the relay sees when they were sent. There is no
-  setting that changes this today; a design that hides more from the
-  relay is [planned](../roadmap.md#mailbox-cohorts-design-under-review).
+  setting that changes this today; single-cohort mailbox cohorts are
+  active in alpha for card updates, while multi-cohort routing,
+  traffic-analysis measurement, external review, and identity-free
+  control routes remain on the
+  [roadmap](../roadmap.md#mailbox-cohorts-design-under-review).
 - <a id="padding-unmeasured"></a>**Hiding the size of your updates has
   not been tested against an attacker** — Before an update leaves your
   phone, Vauchi pads it to one of a few fixed sizes (256 bytes, 512 bytes,

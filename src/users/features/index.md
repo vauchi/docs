@@ -36,8 +36,9 @@ end of "ignore my old number."
 
 ### [Backup & Recovery](backup-recovery.md)
 
-An encrypted backup you control, plus social recovery — trusted contacts
-who can vouch you back in if every device is lost.
+An encrypted backup you control or another linked device; if you lose
+every device without a backup, you start fresh and re-exchange
+(trusted-people recovery is planned, not enabled in alpha yet).
 
 ### [Encryption](encryption.md)
 

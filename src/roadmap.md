@@ -15,7 +15,7 @@ maintainers' issues.
 
 | Feature | Shipped so far | Tracked in |
 |---------|----------------|------------|
-| Contacts move to your recovered identity automatically after social recovery | Guardians hold your encrypted backup and hand it back in person; your contacts do not move to the recovered identity yet | vauchi/private#796 |
+| Contacts move to your recovered identity automatically after social recovery | Linked device or encrypted backup restores your identity today; Shamir backup split/seal APIs are tested in Core, while guardian delivery and contact key-move are not enabled in alpha | vauchi/private#796 |
 | Post-quantum key agreement (hybrid X25519 + ML-KEM-768) | Classical X25519 key agreement | vauchi/private#109 |
 | Forward secrecy for sync between your own devices | Contact updates have forward secrecy; own-device sync does not | vauchi/private#1090 |
 | Per-device authority and key isolation | Every linked device receives the master seed and can act as the whole identity; removing a device does not take away that seed | vauchi/private#1098 |
@@ -29,16 +29,18 @@ maintainers' issues.
 | Assigning an existing contact to a label from the contact's page | Labels are chosen at the end of an exchange | vauchi/private#1241 |
 | Contacts vouching for a card field, and marking your own fields as self-attested | Nothing yet | vauchi/private#1242 |
 | A panic button widget on the home screen | Nothing yet | vauchi/private#1243 |
-| Hiding who writes to whom from the relays: [mailbox cohorts](#mailbox-cohorts-design-under-review) | The relay sees daily-rotating mailbox tokens, padded sizes and timing, behind an OHTTP hop | vauchi/private#1281 |
+| Hiding who writes to whom from the relays: [mailbox cohorts](#mailbox-cohorts-design-under-review) | Single-cohort Notice Core runtime is active in alpha (`vauchi-app` and `vauchi-platform`, exercised end to end through deployed relays); multi-cohort routing, timing measurement, and external cryptographic review remain unfinished | vauchi/private#1281 |
 
 ## Mailbox cohorts (design under review)
 
 **The goal.** Vauchi's relays cannot reconstruct who is in touch with
 whom: not the relay that stores updates on its own, not that relay
 working together with the OHTTP relay in front of it, and not at any size
-Vauchi grows to. Mailbox cohorts are how, and the first test release
-(the alpha) is planned to ship with them. Until it does, the limits in
-the [threat model](developers/threat-model.md) apply as they are today.
+Vauchi grows to. Mailbox cohorts are how: the single-cohort runtime is
+active in alpha (`vauchi-app` and `vauchi-platform`), while multi-cohort
+routing, timing measurement, and external cryptographic review remain
+unfinished before full release. Until those land, the limits in the
+[threat model](developers/threat-model.md) apply as stated.
 
 **Its limit in the alpha.** Through the alpha one organisation runs both
 relays. By watching alone it cannot tell who writes to whom in a cohort;
@@ -46,21 +48,20 @@ it can tie each device to its address and its open minutes, rank people
 who are online together, and nothing yet stops it holding back records to
 learn more. A separate operator for the OHTTP relay comes before release.
 
-This design is not in the app. It exists as a written design, as
-research models, and as first parts of its code, in the app's core and
-on the relay, that nothing uses yet. AI models from three providers
-attacked fifteen versions of the code that handles notices (the part
-below that delivers keys). Their reviews kept finding faults until the
-version in core commit 3af62982a (on main as adfb1f7d8, the same notice
-code), in which none of the three found what
-they looked for: a way for a relay alone to raise a false alarm, stop
-updates for good or link records, or for a later copy of a phone to
-read more than the design says. That shows what those reviews looked
-for and did not find, not that the design is secure. A test sends one
-phone's records through a real relay and back and the card arrives, but
-the app does not use any of this, and parts of the design have no code
-yet. A human cryptographer reviews it before any release. The numbers
-below are the design's today and may change.
+The single-cohort runtime is active in alpha (default-on in `vauchi-app`
+and `vauchi-platform` and exercised end to end through the deployed
+relays), while the broader multi-cohort growth-stage design remains
+proposed. AI models from three providers attacked fifteen versions of
+the code that handles notices (the part below that delivers keys). Their
+reviews kept finding faults until the version in core commit 3af62982a
+(on main as adfb1f7d8, the same notice code), in which none of the three
+found what they looked for: a way for a relay alone to raise a false
+alarm, stop updates for good or link records, or for a later copy of a
+phone to read more than the design says. That shows what those reviews
+looked for and did not find, not that the design is secure. A human
+cryptographer reviews it before full release, and multi-cohort routing
+and traffic-analysis measurement remain unfinished. The numbers below
+are the design's today and may change.
 
 **What it fixes.** Today the relay cannot read your updates, but it sees
 which mailbox tokens (the daily-changing addresses your updates are

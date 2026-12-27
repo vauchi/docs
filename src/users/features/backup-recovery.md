@@ -4,19 +4,19 @@
 
 # Backup & Recovery
 
-Because your device is your account, losing it would matter — so Vauchi
-gives you three ways back, and they're at their best when you set them
-up *before* you need them. Use the first one that works; each brings you
-back as **the same identity**. A second device is the quickest. A backup
-is the five-minute insurance policy you'll be grateful for on a bad day.
-Social recovery, the last resort, is the trick humans have always used
-when documents fail: people who know you, recognizing you.
+Because your device is your account, losing it matters. In alpha, Vauchi
+gives you **two ways back as the same identity** — set up *before* you
+need them: another linked device, or an encrypted backup file and its
+password. Without either, you start fresh and re-exchange in person.
+Trusted-people (social) recovery is **planned** for a later release and
+is not enabled in alpha yet.
 
-| Method | When it's for | What it needs |
-|--------|---------------|---------------|
-| **[Linked device](multi-device.md)** | Another device still works | That device |
-| **Encrypted backup** | A planned safety net | Your backup file + password |
-| **Social recovery** | Every device lost, no backup | Your guardians, in person |
+| Method | Status | What it needs |
+|--------|--------|---------------|
+| **[Linked device](multi-device.md)** | Available | Another linked device |
+| **Encrypted backup** | Available | Your backup file + password |
+| **Start fresh** | Always available | Re-exchange with contacts |
+| **Social recovery** | Planned (not in alpha) | Trusted guardians, in person |
 
 A phone **stolen while unlocked** is a separate problem: getting back in
 doesn't take your keys away from the thief. See
